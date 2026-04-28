@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Complete o Estado - Descubra Todas as Cidades!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --gold: #f5c518;
+            --green: #00c853;
+            --success: #00e676;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: rgba(233, 69, 96, 0.3);
+            border-radius: 50%;
+            animation: floatParticle linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #e94560, #f5c518, #00c853);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header .subtitle {
+            color: #888;
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+
+        /* State Selection */
+        .state-selection {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .state-btn {
+            padding: 8px 16px;
+            border: 2px solid #333;
+            background: rgba(255,255,255,0.05);
+            color: #ccc;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .state-btn:hover {
+            border-color: var(--highlight);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
+        }
+
+        .state-btn.active {
+            background: linear-gradient(135deg, var(--highlight), #ff6b81);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(233, 69, 96, 0.5);
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Map Area */
+        .map-area {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .map-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .map-title .state-name {
+            color: var(--highlight);
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-bar-bg {
+            width: 200px;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--highlight), var(--gold), var(--green));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: #aaa;
+            font-weight: 600;
+        }
+
+        .progress-percent {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--gold);
+        }
+
+        /* Puzzle Grid */
+        .puzzle-container {
+            position: relative;
+            margin: 10px auto;
+            overflow: hidden;
+            border-radius: 15px;
+        }
+
+        .puzzle-grid {
+            display: grid;
+            gap: 2px;
+            position: relative;
+        }
+
+        .puzzle-piece {
+            aspect-ratio: 1;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.5rem;
+            color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .puzzle-piece::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--highlight), var(--gold));
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            border-radius: 4px;
+        }
+
+        .puzzle-piece.found {
+            border-color: rgba(255,255,255,0.3);
+            color: rgba(255,255,255,0.9);
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .puzzle-piece.found::before {
+            opacity: 1;
+        }
+
+        .puzzle-piece.found .piece-name {
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            font-size: 0.55rem;
+            z-index: 1;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .puzzle-piece.empty {
+            background: rgba(255,255,255,0.02);
+            border-color: transparent;
+            cursor: default;
+        }
+
+        .puzzle-piece:hover:not(.found):not(.empty) {
+            background: rgba(255,255,255,0.12);
+            border-color: rgba(233, 69, 96, 0.5);
+        }
+
+        .puzzle-piece.hint {
+            animation: pulseHint 1s ease infinite;
+        }
+
+        @keyframes pulseHint {
+            0%, 100% { border-color: rgba(233, 69, 96, 0.3); }
+            50% { border-color: rgba(233, 69, 96, 0.8); background: rgba(233, 69, 96, 0.15); }
+        }
+
+        .puzzle-piece.just-found {
+            animation: celebratePiece 0.8s ease;
+        }
+
+        @keyframes celebratePiece {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.3); }
+            60% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+        /* Input Area */
+        .input-area {
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .city-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .city-input:focus {
+            border-color: var(--highlight);
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.2);
+        }
+
+        .city-input::placeholder {
+            color: #666;
+        }
+
+        .submit-btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--highlight), #ff6b81);
+            border: none;
+            color: #fff;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Autocomplete */
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #1e1e3a;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            margin-top: 5px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .autocomplete-dropdown.visible {
+            display: block;
+        }
+
+        .autocomplete-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .autocomplete-item:hover {
+            background: rgba(233, 69, 96, 0.2);
+        }
+
+        .autocomplete-item.already-found {
+            color: #555;
+            text-decoration: line-through;
+        }
+
+        .autocomplete-item .match {
+            color: var(--highlight);
+            font-weight: 700;
+        }
+
+        /* Feedback */
+        .feedback {
+            margin-top: 10px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .feedback.success {
+            display: block;
+            background: rgba(0, 200, 83, 0.15);
+            border: 1px solid rgba(0, 200, 83, 0.3);
+            color: var(--green);
+        }
+
+        .feedback.error {
+            display: block;
+            background: rgba(233, 69, 96, 0.15);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            color: var(--highlight);
+        }
+
+        .feedback.info {
+            display: block;
+            background: rgba(245, 197, 24, 0.15);
+            border: 1px solid rgba(245, 197, 24, 0.3);
+            color: var(--gold);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sidebar-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            padding: 16px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-card h3 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #ccc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Found Cities List */
+        .found-cities {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .found-city-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            animation: fadeInItem 0.3s ease;
+            background: rgba(0, 200, 83, 0.08);
+            margin-bottom: 4px;
+        }
+
+        @keyframes fadeInItem {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .found-city-item .check {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .found-city-item .viewer {
+            color: #888;
+            font-size: 0.75rem;
+            margin-left: auto;
+        }
+
+        /* Live Chat */
+        .live-chat {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .chat-message {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.8rem;
+            animation: fadeInItem 0.3s ease;
+        }
+
+        .chat-message .viewer-name {
+            color: var(--highlight);
+            font-weight: 600;
+        }
+
+        .chat-message .chat-text {
+            color: #aaa;
+        }
+
+        .chat-message .chat-text.success {
+            color: var(--green);
+        }
+
+        .chat-message .chat-text.error {
+            color: var(--highlight);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--gold);
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Completion Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 2px solid var(--gold);
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            animation: modalPop 0.5s ease;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal .trophy {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .modal h2 {
+            font-size: 1.8rem;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .modal p {
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .modal .btn-close {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, var(--gold), #ffd700);
+            border: none;
+            color: #000;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+
+        /* State Outline */
+        .state-outline {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Hint Button */
+        .hint-btn {
+            padding: 8px 16px;
+            background: rgba(245, 197, 24, 0.15);
+            border: 1px solid rgba(245, 197, 24, 0.3);
+            color: var(--gold);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .hint-btn:hover {
+            background: rgba(245, 197, 24, 0.25);
+        }
+
+        /* Toggle Chat */
+        .toggle-chat-btn {
+            padding: 8px 16px;
+            background: rgba(233, 69, 96, 0.15);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            color: var(--highlight);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .toggle-chat-btn:hover {
+            background: rgba(233, 69, 96, 0.25);
+        }
+
+        .simulated-views {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .viewer-count {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .live-dot {
+            width: 8px; height: 8px;
+            background: #f44;
+            border-radius: 50%;
+            animation: livePulse 1s ease infinite;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.9);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            pointer-events: none;
+            z-index: 50;
+            display: none;
+            white-space: nowrap;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.5rem; }
+            .state-btn { padding: 6px 12px; font-size: 0.75rem; }
+            .progress-bar-bg { width: 120px; }
+            .input-wrapper { flex-direction: column; }
+            .submit-btn { width: 100%; }
+        }
+
+        /* Region labels */
+        .region-label {
+            position: absolute;
+            color: rgba(255,255,255,0.15);
+            font-size: 0.7rem;
+            font-weight: 700;
+            pointer-events: none;
+            z-index: 5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Welcome screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .welcome-screen .emoji {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .welcome-screen h2 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+
+        .welcome-screen p {
+            color: #666;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Dica button */
+        .dica-btn {
+            padding: 8px 16px;
+            background: rgba(0, 200, 83, 0.15);
+            border: 1px solid rgba(0, 200, 83, 0.3);
+            color: var(--green);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .dica-btn:hover {
+            background: rgba(0, 200, 83, 0.25);
+        }
+
+        .map-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Color themes for different states */
+        .theme-goias { --highlight: #e94560; }
+        .theme-saopaulo { --highlight: #2196F3; }
+        .theme-riodejaneiro { --highlight: #9C27B0; }
+        .theme-minasgerais { --highlight: #FF5722; }
+        .theme-bahia { --highlight: #00BCD4; }
+        .theme-parana { --highlight: #4CAF50; }
+        .theme-riograndedosul { --highlight: #3F51B5; }
+        .theme-santacatarina { --highlight: #E91E63; }
+        .theme-espiritosanto { --highlight: #FF9800; }
+        .theme-pernambuco { --highlight: #607D8B; }
+        .theme-ceara { --highlight: #795548; }
+        .theme-paraiba { --highlight: #8BC34A; }
+        .theme-riograndenorte { --highlight: #009688; }
+        .theme-alagoas { --highlight: #F44336; }
+        .theme-sergipe { --highlight: #E040FB; }
+        .theme-piaui { --highlight: #CDDC39; }
+        .theme-maranhao { --highlight: #5C6BC0; }
+        .theme-tocantins { --highlight: #26A69A; }
+        .theme-acre { --highlight: #EF5350; }
+        .theme-amazonas { --highlight: #66BB6A; }
+        .theme-rondonia { --highlight: #FF7043; }
+        .theme-roraima { --highlight: #42A5F5; }
+        .theme-amapa { --highlight: #AB47BC; }
+        .theme-matogrosso { --highlight: #26C6DA; }
+        .theme-matogrossodosul { --highlight: #EC407A; }
+        .theme-distritofederal { --highlight: #FFA726; }
+
+        .puzzle-piece.found::before {
+            background: linear-gradient(135deg, var(--highlight), rgba(245, 197, 24, 0.8));
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="app-container">
+        <header class="header">
+            <h1>🧩 Complete o Estado</h1>
+            <p class="subtitle">Descubra todas as cidades! Um quebra-cabeça interativo para lives</p>
+        </header>
+
+        <div class="state-selection" id="stateSelection"></div>
+
+        <div id="gameArea" style="display:none;">
+            <div class="main-layout">
+                <div class="map-area">
+                    <div class="map-header">
+                        <div class="map-title">
+                            <span class="state-name" id="stateNameDisplay"></span>
+                            <span style="color:#888;font-size:0.9rem;" id="stateInfo"></span>
+                        </div>
+                        <div class="map-actions">
+                            <button class="hint-btn" onclick="showHint()" title="Mostra uma dica">💡 Dica</button>
+                            <button class="dica-btn" onclick="showRandomFound()" title="Mostra uma cidade encontrada"> Revelar</button>
+                            <div class="progress-container">
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="progressBar"></div>
+                                </div>
+                                <span class="progress-percent" id="progressPercent">0%</span>
+                                <span class="progress-text" id="progressText">0/0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="puzzle-container" id="puzzleContainer">
+                        <div class="puzzle-grid" id="puzzleGrid"></div>
+                    </div>
+
+                    <div class="input-area">
+                        <div class="input-wrapper">
+                            <input type="text" class="city-input" id="cityInput" 
+                                   placeholder="Digite o nome de uma cidade..." 
+                                   autocomplete="off"
+                                   onkeydown="if(event.key==='Enter')checkCity()">
+                            <button class="submit-btn" onclick="checkCity()">🔍 Buscar</button>
+                        </div>
+                        <div class="autocomplete-dropdown" id="autocomplete"></div>
+                        <div class="feedback" id="feedback"></div>
+                    </div>
+                </div>
+
+                <div class="sidebar">
+                    <div class="sidebar-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                            <h3 style="margin:0;">📊 Estatísticas</h3>
+                            <div class="simulated-views">
+                                <div class="live-dot"></div>
+                                <span class="viewer-count" id="viewerCount">0</span>
+                            </div>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value" id="statFound">0</div>
+                                <div class="stat-label">Encontradas</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="statTotal">0</div>
+                                <div class="stat-label">Total</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="statAttempts">0</div>
+                                <div class="stat-label">Tentativas</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="statAccuracy">0%</div>
+                                <div class="stat-label">Acertos</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h3>✅ Cidades Encontradas</h3>
+                        <div class="found-cities" id="foundCities">
+                            <div style="color:#555;font-size:0.85rem;text-align:center;padding:20px;">
+                                Nenhuma cidade encontrada ainda...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <h3 style="margin:0;">💬 Chat da Live</h3>
+                            <button class="toggle-chat-btn" onclick="toggleSimulation()">
+                                <span id="simBtnText">Iniciar Simulação</span>
+                            </button>
+                        </div>
+                        <div class="live-chat" id="liveChat" style="margin-top:12px;">
+                            <div style="color:#555;font-size:0.8rem;text-align:center;padding:10px;">
+                                Clique em "Iniciar Simulação" para ver como funciona na live!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="welcomeScreen" class="welcome-screen">
+            <div class="emoji">🗺️</div>
+            <h2>Escolha um estado para começar!</h2>
+            <p>Selecione um estado acima e comece a descobrir todas as cidades e municípios. Cada acerto preenche uma peça do quebra-cabeça!</p>
+        </div>
+    </div>
+
+    <!-- Completion Modal -->
+    <div class="modal-overlay" id="completionModal">
+        <div class="modal">
+            <div class="trophy">🏆</div>
+            <h2>Parabéns!</h2>
+            <p id="completionText">Você encontrou todas as cidades!</p>
+            <button class="btn-close" onclick="closeModal()">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <script>
+    // ==================== DATA ====================
+    const stateData = {
+        "GO": {
+            name: "Goiás",
+            abbr: "GO",
+            color: "#e94560",
+            grid: buildGoiásGrid(),
+            cities: [
+                "Abadia de Goiás","Abadiânia","Acreúna","Adelândia","Água Fria de Goiás","Água Limpa",
+                "Águas Lindas de Goiás","Alexânia","Aloândia","Alto Horizonte","Alto Paraíso de Goiás",
+                "Alvorada do Norte","Amaralina","Americano do Brasil","Amorinópolis","Anápolis",
+                "Anhanguera","Anicuns","Aparecida de Goiânia","Aparecida do Rio Doce","Aporé","Araçu",
+                "Aragarças","Aragoiânia","Araguapaz","Arenópolis","Aruanã","Aurilândia","Avelinópolis",
+                "Baliza","Barro Alto","Bela Vista de Goiás","Bom Jardim de Goiás","Bom Jesus de Goiás",
+                "Bonfinópolis","Bonópolis","Brazabrantes","Britânia","Buriti Alegre","Buriti de Goiás",
+                "Buritinópolis","Cabeceiras","Cachoeira Alta","Cachoeira de Goiás","Cachoeira Dourada",
+                "Caçu","Caiapônia","Caldas Novas","Caldazinha","Campestre de Goiás","Campinaçu",
+                "Campinorte","Campo Alegre de Goiás","Campo Limpo de Goiás","Campos Belos","Campos Verdes",
+                "Carmo do Rio Verde","Castelândia","Catalão","Caturaí","Cavalcante","Ceres","Cezarina",
+                "Chapadão do Céu","Cidade Ocidental","Cocalzinho de Goiás","Colinas do Sul","Córrego do Ouro",
+                "Corumbá de Goiás","Corumbaíba","Cristalina","Cristianópolis","Crixás","Cromínia",
+                "Cumari","Damianópolis","Damolândia","Davinópolis","Diorama","Divinópolis de Goiás",
+                "Doverlândia","Edealina","Edéia","Estrela do Norte","Faina","Fazenda Nova","Firminópolis",
+                "Flores de Goiás","Formosa","Formoso","Gameleira de Goiás","Glaucilândia","Goianápolis",
+                "Goiandira","Goianésia","Goiânia","Goianira","Goiás","Goiatuba","Gouvelândia","Guapó",
+                "Guaraíta","Guarani de Goiás","Guarinos","Heitoraí","Hidrolândia","Hidrolina","Iaciara",
+                "Inaciolândia","Indiara","Inhumas","Ipameri","Ipiranga de Goiás","Iporá","Israelândia",
+                "Itaberaí","Itaguari","Itaguaru","Itajá","Itapaci","Itapirapuã","Itapuranga","Itarumã",
+                "Itauçu","Itumbiara","Ivolândia","Jandaia","Jaraguá","Jataí","Jaupaci","Jesúpolis",
+                "Joviânia","Jussara","Lagoa Santa","Leopoldo de Bulhões","Luziânia","Mairipotaba",
+                "Mambaí","Mara Rosa","Marzagão","Matrinchã","Maurilândia","Mimoso de Goiás","Minaçu",
+                "Mineiros","Moiporá","Monte Alegre de Goiás","Montes Claros de Goiás","Montividiu",
+                "Montividiu do Norte","Morrinhos","Morro Agudo de Goiás","Mossâmedes","Mozarlândia",
+                "Mundo Novo","Mutunópolis","Nazário","Nerópolis","Niquelândia","Nova América",
+                "Nova Aurora","Nova Crixás","Nova Glória","Nova Iguaçu de Goiás","Nova Roma","Nova Veneza",
+                "Novo Brasil","Novo Gama","Novo Planalto","Orizona","Ouro Verde de Goiás","Ouvidor",
+                "Padre Bernardo","Palestina de Goiás","Palmeiras de Goiás","Palmelo","Palminópolis",
+                "Panamá","Paranaiguara","Paraúna","Perolândia","Petrolina de Goiás","Pilar de Goiás",
+                "Piracanjuba","Piranhas","Pirenópolis","Pires do Rio","Planaltina","Pontalina",
+                "Porangatu","Porteirão","Portelândia","Posse","Professor Jamil","Quirinópolis",
+                "Rialma","Rianápolis","Rio Quente","Rio Verde","Rubiataba","Sanclerlândia","Santa Bárbara de Goiás",
+                "Santa Cruz de Goiás","Santa Fé de Goiás","Santa Helena de Goiás","Santa Isabel","Santa Rita do Araguaia",
+                "Santa Rita do Novo Destino","Santa Rosa de Goiás","Santa Tereza de Goiás","Santa Terezinha de Goiás",
+                "Santo Antônio da Barra","Santo Antônio de Goiás","Santo Antônio do Descoberto","São Domingos",
+                "São Francisco de Goiás","São João d'Aliança","São João da Paraúna","São Luís de Montes Belos",
+                "São Luíz do Norte","São Miguel do Araguaia","São Miguel do Passa Quatro","São Patrício",
+                "São Simão","Senador Canedo","Serranópolis","Silvânia","Simolândia","Sítio d'Abadia",
+                "Taquaral de Goiás","Teresina de Goiás","Terezópolis de Goiás","Três Ranchos","Trindade",
+                "Trombas","Turvânia","Turvelândia","Uirapuru","Uruaçu","Uruana","Urutaí","Valparaíso de Goiás",
+                "Varjão","Vianópolis","Vicentinópolis","Vila Boa","Vila Propício"
+            ]
+        },
+        "SP": {
+            name: "São Paulo",
+            abbr: "SP",
+            color: "#2196F3",
+            grid: buildSPGrid(),
+            cities: [
+                "Adamantina","Adolfo","Aguaí","Águas da Prata","Águas de Lindóia","Águas de Santa Bárbara",
+                "Águas de São Pedro","Agudos","Alambari","Alfredo Marcondes","Altair","Altinópolis",
+                "Alto Alegre","Alumínio","Álvares Florence","Álvares Machado","Álvaro de Carvalho",
+                "Alvinlândia","Americana","Américo Brasiliense","Américo de Campos","Amparo","Analândia",
+                "Andradina","Angatuba","Anhembi","Anhumas","Aparecida","Aparecida d'Oeste","Apiaí",
+                "Araçariguama","Araçatuba","Araçoiaba da Serra","Aramina","Arandu","Arapeí","Araraquara",
+                "Araras","Arco-Íris","Arealva","Areias","Areiópolis","Ariranha","Artur Nogueira",
+                "Arujá","Aspásia","Assis","Atibaia","Auriflama","Avaí","Avanhandava","Avaré",
+                "Bady Bassitt","Balbinos","Bálsamo","Bananal","Barão de Antonina","Barbosa","Bariri",
+                "Barra Bonita","Barra do Chapéu","Barra do Turvo","Barretos","Barrinha","Barueri",
+                "Bastos","Batatais","Bauru","Bebedouro","Bento de Abreu","Bernardino de Campos",
+                "Bertioga","Bilac","Birigui","Biritiba-Mirim","Boa Esperança do Sul","Bocaina","Bofete",
+                "Boituva","Bom Jesus dos Perdões","Bom Sucesso de Itararé","Borá","Boracéia","Borborema",
+                "Borebi","Botucatu","Bragança Paulista","Braúna","Brejo Alegre","Brodowski","Brotas",
+                "Buri","Buritama","Buritizal","Cabrália Paulista","Cabreúva","Caçapava","Cachoeira Paulista",
+                "Caconde","Cafelândia","Caiabu","Caieiras","Caiuá","Cajamar","Cajati","Cajobi","Cajuru",
+                "Campina do Monte Alegre","Campinas","Campo Limpo Paulista","Campos do Jordão","Campos Novos Paulista",
+                "Cananéia","Canas","Cândido Mota","Cândido Rodrigues","Canitar","Capão Bonito","Capela do Alto",
+                "Capivari","Caraguatatuba","Carapicuíba","Cardoso","Casa Branca","Cássia dos Coqueiros",
+                "Castilho","Catanduva","Catiguá","Cedral","Cerqueira César","Cerquilho","Cesário Lange",
+                "Charqueada","Chavantes","Clementina","Colina","Colômbia","Conchal","Conchas","Cordeirópolis",
+                "Coroados","Coronel Macedo","Corumbataí","Cosmópolis","Cosmorama","Cotia","Cravinhos","Cristais Paulista",
+                "Cruzália","Cruzeiro","Cubatão","Cunha","Descalvado","Diadema","Dirce Reis","Divinolândia",
+                "Dobrada","Dois Córregos","Dolcinópolis","Dourado","Dracena","Duartina","Dumont","Echaporã",
+                "Eldorado","Elias Fausto","Elisiário","Embaúba","Embu das Artes","Embu-Guaçu","Emilianópolis",
+                "Engenheiro Coelho","Espírito Santo do Pinhal","Espírito Santo do Turvo","Estiva Gerbi","Estrela do Norte",
+                "Estrela d'Oeste","Euclides da Cunha Paulista","Fartura","Fernandópolis","Fernando Prestes",
+                "Fernão","Ferraz de Vasconcelos","Flora Rica","Floreal","Flórida Paulista","Florínia",
+                "Franca","Francisco Morato","Franco da Rocha","Gabriel Monteiro","Gália","Garça","Gastão Vidigal",
+                "Gavião Peixoto","General Salgado","Getulina","Glicério","Guaiçara","Guaimbê","Guaíra",
+                "Guapiaçu","Guapiara","Guará","Guaraçaí","Guaraci","Guarani d'Oeste","Guarantã","Guararapes",
+                "Guararema","Guaratinguetá","Guareí","Guariba","Guarujá","Guarulhos","Guatapará","Guzolândia",
+                "Herculândia","Holambra","Hortolândia","Iacanga","Iacri","Iaras","Ibaté","Ibirá","Ibirarema",
+                "Ibitinga","Ibiúna","Icém","Iepê","Igaraçu do Tietê","Igarapava","Igaratá","Iguape","Ilha Comprida",
+                "Ilha Solteira","Ilhabela","Indaiatuba","Indiana","Indiaporã","Inúbia Paulista","Ipaussu","Iperó",
+                "Ipeúna","Ipiguá","Iporanga","Ipuã","Iracemápolis","Irapuã","Irapuru","Itaberá","Itaí",
+                "Itajobi","Itaju","Itanhaém","Itaóca","Itapecerica da Serra","Itapetininga","Itapeva",
+                "Itapevi","Itapira","Itapirapuã Paulista","Itápolis","Itaporanga","Itapuí","Itapura",
+                "Itaquaquecetuba","Itararé","Itariri","Itatiba","Itatinga","Itirapina","Itirapuã","Itobi",
+                "Itu","Itupeva","Ituverava","Ivorá","Jaboticabal","Jacareí","Jaci","Jacupiranga","Jaguariúna",
+                "Jales","Jambeiro","Jandira","Jardinópolis","Jarinu","Jaú","Jeriquara","Joanópolis",
+                "João Ramalho","José Bonifácio","Júlio Mesquita","Jumirim","Jundiaí","Junqueirópolis",
+                "Juquiá","Juquitiba","Lagoinha","Laranjal Paulista","Lavínia","Lavrinhas","Leme","Lençóis Paulista",
+                "Limeira","Lindóia","Lins","Lorena","Lourdes","Louveira","Lucélia","Lucianópolis","Luís Antônio",
+                "Luiziânia","Lupércio","Lutécia","Macatuba","Macaubal","Macedônia","Magda","Mairinque",
+                "Mairiporã","Manduri","Marabá Paulista","Maracaí","Marapoama","Mariápolis","Marília","Marinópolis",
+                "Martinópolis","Matão","Mauá","Mendonça","Meridiano","Mesópolis","Miguelópolis","Mineiros do Tietê",
+                "Miracatu","Mira Estrela","Mirandópolis","Mirante do Paranapanema","Mirassol","Mirassolândia",
+                "Mococa","Mogi das Cruzes","Mogi-Guaçu","Mogi-Mirim","Mombuca","Monções","Mongaguá","Monte Alegre do Sul",
+                "Monte Alto","Monte Aprazível","Monte Azul Paulista","Monte Castelo","Monte Mor","Monteiro Lobato",
+                "Morro Agudo","Morungaba","Motuca","Murutinga do Sul","Nantes","Narandiba","Natividade da Serra",
+                "Nazaré Paulista","Neves Paulista","Nhandeara","Nipoã","Nova Aliança","Nova Campina","Nova Canaã Paulista",
+                "Nova Castilho","Nova Europa","Nova Granada","Nova Guataporanga","Nova Independência","Nova Luzitânia",
+                "Nova Odessa","Novais","Novo Horizonte","Nuporanga","Ocauçu","Óleo","Olímpia","Onda Verde",
+                "Oriente","Orindiúva","Orlândia","Osasco","Oscar Bressane","Osvaldo Cruz","Ourinhos","Ouro Verde",
+                "Ouroeste","Pacaembu","Palestina","Palmares Paulista","Palmeira d'Oeste","Palmital","Panorama",
+                "Paraguaçu Paulista","Paraibuna","Paraíso","Paranapanema","Paranapuã","Parapuã","Pardinho",
+                "Pariquera-Açu","Parisí","Patrocínio Paulista","Paulicéia","Paulínia","Paulistânia","Paulo de Faria",
+                "Pederneiras","Pedra Bela","Pedranópolis","Pedregulho","Pedreira","Pedrinhas Paulista",
+                "Pedro de Toledo","Penápolis","Pereira Barreto","Pereiras","Peruíbe","Piacatu","Piedade",
+                "Pilar do Sul","Pindamonhangaba","Pindorama","Pinhalzinho","Piquerobi","Piquete","Piracaia",
+                "Piracicaba","Piraju","Pirajuí","Pirangi","Pirapora do Bom Jesus","Pirapozinho","Pirassununga",
+                "Piratininga","Pitangueiras","Planalto","Platina","Poá","Poloni","Pompéia","Pongaí",
+                "Pontal","Pontalinda","Pontes Gestal","Populina","Porangaba","Porto Feliz","Porto Ferreira",
+                "Potim","Potirendaba","Pracinha","Pradópolis","Praia Grande","Pratânia","Presidente Alves",
+                "Presidente Bernardes","Presidente Epitácio","Presidente Prudente","Presidente Venceslau",
+                "Promissão","Quadra","Quatá","Queiroz","Queluz","Quintana","Rafard","Rancharia",
+                "Redenção da Serra","Regente Feijó","Reginópolis","Registro","Restinga","Ribeira",
+                "Ribeirão Bonito","Ribeirão Branco","Ribeirão Corrente","Ribeirão do Sul","Ribeirão dos Índios",
+                "Ribeirão Grande","Ribeirão Pires","Ribeirão Preto","Rifaina","Rincão","Rinópolis","Rio Claro",
+                "Rio das Pedras","Rio Grande da Serra","Riolândia","Riversul","Rosana","Roseira","Rubiácea",
+                "Rubineia","Sabino","Sagres","Sales","Sales Oliveira","Salesópolis","Salmourão","Saltinho",
+                "Salto","Salto de Pirapora","Salto Grande","Sandovalina","Santa Adélia","Santa Albertina",
+                "Santa Bárbara d'Oeste","Santa Branca","Santa Clara d'Oeste","Santa Cruz da Conceição",
+                "Santa Cruz da Esperança","Santa Cruz das Palmeiras","Santa Cruz do Rio Pardo","Santa Ernestina",
+                "Santa Fé do Sul","Santa Gertrudes","Santa Isabel","Santa Lúcia","Santa Maria da Serra",
+                "Santa Mercedes","Santa Rita do Passa Quatro","Santa Rita d'Oeste","Santa Rosa de Viterbo",
+                "Santa Salete","Santana da Ponte Pensa","Santana de Parnaíba","Santo Anastácio","Santo André",
+                "Santo Antônio da Alegria","Santo Antônio de Posse","Santo Antônio do Aracanguá","Santo Antônio do Jardim",
+                "Santo Antônio do Pinhal","Santo Expedito","Santópolis do Aguapeí","Santos","São Bento do Sapucaí",
+                "São Bernardo do Campo","São Caetano do Sul","São Carlos","São Francisco","São João da Boa Vista",
+                "São João das Duas Pontes","São João de Iracema","São João do Pau d'Alho","São Joaquim da Barra",
+                "São José da Bela Vista","São José do Barreiro","São José do Rio Pardo","São José do Rio Preto",
+                "São José dos Campos","São Lourenço da Serra","São Luís do Paraitinga","São Manuel","São Miguel Arcanjo",
+                "São Paulo","São Pedro","São Pedro do Turvo","São Roque","São Sebastião","São Sebastião da Grama",
+                "São Simão","São Vicente","Sarapuí","Sarutaiá","Sebastianópolis do Sul","Serra Azul","Serrana",
+                "Serra Negra","Sertãozinho","Sete Barras","Severínia","Silveiras","Socorro","Sorocaba",
+                "Sud Mennucci","Sumaré","Suzanápolis","Suzano","Tabapuã","Tabatinga","Taboão da Serra",
+                "Taciba","Taguaí","Taiúva","Tambaú","Tanabi","Tapiraí","Tapiratiba","Taquaral",
+                "Taquaritinga","Taquarituba","Taquarivaí","Tarabai","Tarumã","Tatuí","Taubaté","Tejupá",
+                "Teodoro Sampaio","Terra Roxa","Tietê","Timburi","Torre de Pedra","Torrinha","Trabiju",
+                "Tremembé","Três Fronteiras","Tuiuti","Tupã","Tupi Paulista","Turiúba","Turmalina","Ubarana",
+                "Ubatuba","Ubirajara","Uchoa","União Paulista","Urânia","Uru","Urupês","Valentim Gentil",
+                "Valinhos","Valparaíso","Vargem","Vargem Grande do Sul","Vargem Grande Paulista","Várzea Paulista",
+                "Vera Cruz","Vinhedo","Viradouro","Vista Alegre do Alto","Vitória Brasil","Votorantim","Vuporanga",
+                "Zacarias"
+            ]
+        },
+        "RJ": {
+            name: "Rio de Janeiro",
+            abbr: "RJ",
+            color: "#9C27B0",
+            grid: buildRJGrid(),
+            cities: [
+                "Angra dos Reis","Aperibé","Araruama","Areal","Armação dos Búzios","Arraial do Cabo",
+                "Barra do Piraí","Barra Mansa","Belford Roxo","Bom Jardim","Bom Jesus do Itabapoana",
+                "Cabo Frio","Cachoeiras de Macacu","Cambuci","Campos dos Goytacazes","Cantagalo",
+                "Carapebus","Cardoso Moreira","Carmo","Casimiro de Abreu","Comendador Levy Gasparian",
+                "Conceição de Macabu","Cordeiro","Duas Barras","Duque de Caxias","Engenheiro Paulo de Frontin",
+                "Guapimirim","Iguaba Grande","Itaboraí","Itaguaí","Italva","Itaocara","Itaperuna",
+                "Itatiaia","Japeri","Laje do Muriaé","Macaé","Macuco","Magé","Mangaratiba","Maricá",
+                "Mendes","Mesquita","Miguel Pereira","Miracema","Natividade","Nilópolis","Niterói",
+                "Nova Friburgo","Nova Iguaçu","Paracambi","Paraíba do Sul","Paraty","Paty do Alferes",
+                "Petrópolis","Pinheiral","Piraí","Porciúncula","Porto Real","Quatis","Queimados",
+                "Quissamã","Resende","Rio Bonito","Rio Claro","Rio das Flores","Rio das Ostras","Rio de Janeiro",
+                "Santa Maria Madalena","Santo Antônio de Pádua","São Fidélis","São Francisco de Itabapoana",
+                "São Gonçalo","São João da Barra","São João de Meriti","São José de Ubá","São José do Vale do Rio Preto",
+                "São Pedro da Aldeia","São Sebastião do Alto","Sapucaia","Saquarema","Seropédica","Silva Jardim",
+                "Sumidouro","Tanguá","Teresópolis","Trajano de Moraes","Três Rios","Valença","Varre-Sai",
+                "Vassouras","Volta Redonda"
+            ]
+        },
+        "MG": {
+            name: "Minas Gerais",
+            abbr: "MG",
+            color: "#FF5722",
+            grid: buildMGGrid(),
+            cities: [
+                "Abadia dos Dourados","Abaeté","Abre Campo","Acaiaca","Açucena","Água Boa","Água Comprida",
+                "Aguanil","Águas Formosas","Águas Vermelhas","Aimorés","Aiuruoca","Alagoa","Albertina",
+                "Além Paraíba","Alfenas","Alfredo Vasconcelos","Almenara","Alpercata","Alpinópolis",
+                "Alterosa","Alto Caparaó","Alto Jequitibá","Alto Rio Doce","Alvarenga","Alvinópolis",
+                "Alvorada de Minas","Amparo do Serra","Andradas","Andrelândia","Angelândia","Antônio Carlos",
+                "Antônio Dias","Antônio Prado de Minas","Araçaí","Aracitaba","Araçuaí","Araguari","Arantina",
+                "Araponga","Araporã","Arapuá","Araújos","Araxá","Arceburgo","Arcos","Areado","Argirita",
+                "Aricanduva","Arinos","Astolfo Dutra","Ataléia","Augusto de Lima","Baependi","Baldim",
+                "Bambuí","Bandeira","Bandeira do Sul","Barão de Cocais","Barão de Monte Alto","Barbacena",
+                "Barra Longa","Barroso","Bela Vista de Minas","Belmiro Braga","Belo Horizonte","Belo Oriente",
+                "Belo Vale","Berilo","Berizal","Bertópolis","Betim","Bias Fortes","Bicas","Biquinhas",
+                "Boa Esperança","Bocaina de Minas","Bocaiúva","Bom Despacho","Bom Jardim de Minas","Bom Jesus da Penha",
+                "Bom Jesus do Amparo","Bom Jesus do Galho","Bom Repouso","Bom Sucesso","Bonfim","Bonfinópolis de Minas",
+                "Bonito de Minas","Borda da Mata","Botelhos","Botumirim","Brás Pires","Brasilândia de Minas",
+                "Brasília de Minas","Brasópolis","Braúnas","Brumadinho","Bueno Brandão","Buenópolis","Bugre",
+                "Buritis","Buritizeiro","Cabeceira Grande","Cabo Verde","Cachoeira da Prata","Cachoeira de Minas",
+                "Cachoeira de Pajeú","Cachoeira Dourada","Caetanópolis","Caeté","Caiana","Cajuri","Caldas",
+                "Camacho","Camanducaia","Cambuí","Cambuquira","Campanário","Campanha","Campestre",
+                "Campina Verde","Campo Azul","Campo Belo","Campo do Meio","Campo Florido","Campos Altos",
+                "Campos Gerais","Cana Verde","Canaã","Canápolis","Candeias","Cantagalo","Caparaó",
+                "Capela Nova","Capelinha","Capetinga","Capim Branco","Capinópolis","Capitão Andrade",
+                "Capitão Enéas","Capitólio","Caputira","Caraí","Caranaíba","Carandaí","Carangola",
+                "Caratinga","Carbonita","Careaçu","Carlos Chagas","Carmésia","Carmo da Cachoeira",
+                "Carmo da Mata","Carmo de Minas","Carmo do Cajuru","Carmo do Paranaíba","Carmo do Rio Claro",
+                "Carmópolis de Minas","Carneirinho","Carrancas","Carvalhópolis","Carvalhos","Casa Grande",
+                "Cascalho Rico","Cássia","Cataguases","Catas Altas","Catas Altas da Noruega","Catuji",
+                "Catuti","Caxambu","Cedro do Abaeté","Central de Minas","Centralina","Chácara","Chalé",
+                "Chapada do Norte","Chapada Gaúcha","Chiador","Cipotânea","Claraval","Claro dos Poções",
+                "Cláudio","Coimbra","Coluna","Comendador Gomes","Comercinho","Conceição da Aparecida",
+                "Conceição da Barra de Minas","Conceição das Alagoas","Conceição das Pedras","Conceição de Ipanema",
+                "Conceição do Mato Dentro","Conceição do Pará","Conceição do Rio Verde","Conceição dos Ouros",
+                "Cônego Marinho","Confins","Congonhal","Congonhas","Congonhas do Norte","Conquista","Conselheiro Lafaiete",
+                "Conselheiro Pena","Consolação","Contagem","Coqueiral","Coração de Jesus","Cordisburgo",
+                "Cordislândia","Corinto","Coroaci","Coromandel","Coronel Fabriciano","Coronel Murta",
+                "Coronel Pacheco","Coronel Xavier Chaves","Córrego Danta","Córrego do Bom Jesus","Córrego Fundo",
+                "Córrego Novo","Couto de Magalhães","Cristais","Cristália","Cristiano Otoni","Cristina",
+                "Crucilândia","Cruzeiro da Fortaleza","Cruzília","Cuparaque","Curral de Dentro","Curvelo",
+                "Datas","Delfim Moreira","Delfinópolis","Delta","Descoberto","Desterro de Entre Rios",
+                "Desterro do Melo","Diamantina","Diogo de Vasconcelos","Dionísio","Divinésia","Divino",
+                "Divino das Laranjeiras","Divinolândia de Minas","Divinópolis","Divisa Alegre","Divisa Nova",
+                "Divisópolis","Dom Bosco","Dom Cavati","Dom Joaquim","Dom Silvério","Dom Viçoso",
+                "Dona Euzébia","Dores de Campos","Dores de Guanhães","Dores do Indaiá","Dores do Turvo",
+                "Doresópolis","Douradoquara","Durandé","Elói Mendes","Engenheiro Caldas","Engenheiro Navarro",
+                "Entre Folhas","Entre Rios de Minas","Ervália","Esmeraldas","Espera Feliz","Espinosa",
+                "Espírito Santo do Dourado","Estiva","Estrela Dalva","Estrela do Indaiá","Estrela do Sul",
+                "Eugenópolis","Ewbank da Câmara","Extrema","Fama","Faria Lemos","Felício dos Santos",
+                "Felisburgo","Felixlândia","Fernandes Tourinho","Ferros","Fervedouro","Florestal",
+                "Formiga","Formoso","Fortaleza de Minas","Fortuna de Minas","Francisco Badaró",
+                "Francisco Dumont","Francisco Sá","Franciscópolis","Frei Gaspar","Frei Inocêncio","Frei Lagonegro",
+                "Fronteira","Fronteira dos Vales","Fruta de Leite","Frutal","Funilândia","Galileia",
+                "Gameleiras","Glaucilândia","Goiabeira","Goianá","Gonçalves","Gonzaga","Gouveia",
+                "Governador Valadares","Grão Mogol","Grupiara","Guanhães","Guapé","Guaraciaba",
+                "Guaraciama","Guaranésia","Guarani","Guarará","Guarda-Mor","Guaxupé","Guidoval",
+                "Guimarânia","Guiricema","Gurinhatã","Heliodora","Iapu","Ibertioga","Ibiá","Ibiaí",
+                "Ibiracatu","Ibiraci","Ibirité","Ibitiúra de Minas","Ibituruna","Icaraí de Minas",
+                "Igarapé","Igaratinga","Iguatama","Ijaci","Ilicínea","Imbé de Minas","Inconfidentes",
+                "Indaiabira","Indianópolis","Ingaí","Inhapim","Inhaúma","Inimutaba","Ipaba","Ipanema",
+                "Ipatinga","Ipiaçu","Ipuiúna","Iraí de Minas","Itabira","Itabirinha de Mantena",
+                "Itabirito","Itacambira","Itacarambi","Itaguara","Itaipé","Itajubá","Itamarandiba",
+                "Itamarati de Minas","Itambacuri","Itambé do Mato Dentro","Itamogi","Itamonte","Itanhandu",
+                "Itanhomi","Itaobim","Itapagipe","Itapecerica","Itapeva","Itatiaiuçu","Itaú de Minas",
+                "Itaúna","Itaverava","Itinga","Itueta","Ituiutaba","Itumirim","Iturama","Itutinga",
+                "Jaboticatubas","Jacinto","Jacuí","Jacutinga","Jaguaraçu","Jaíba","Jampruca","Janaúba",
+                "Januária","Japaraíba","Japonvar","Jeceaba","Jenipapo de Minas","Jequeri","Jequitaí",
+                "Jequitibá","Jequitinhonha","Jesuânia","Joaíma","Joanésia","João Monlevade","João Pinheiro",
+                "Joaquim Felício","Jordânia","José Gonçalves de Minas","José Raydan","Josenópolis",
+                "Juatuba","Juiz de Fora","Juramento","Juruaia","Juvenília","Ladainha","Lagamar","Lagoa da Prata",
+                "Lagoa dos Patos","Lagoa Dourada","Lagoa Formosa","Lagoa Grande","Lagoa Santa","Lajinha",
+                "Lambari","Lamim","Laranjal","Lassance","Lavras","Leandro Ferreira","Leme do Prado",
+                "Leopoldina","Liberdade","Lima Duarte","Limeira do Oeste","Lontra","Luisburgo","Luislândia",
+                "Luminárias","Luz","Machacalis","Machado","Madre de Deus de Minas","Malacacheta","Mamonas",
+                "Manga","Manhuaçu","Manhumirim","Mantena","Mar de Espanha","Maravilhas","Maria da Fé",
+                "Mariana","Marilac","Mário Campos","Maripá de Minas","Marliéria","Marmelópolis","Martinho Campos",
+                "Martins Soares","Mata Verde","Materlândia","Mateus Leme","Mathias Lobato","Matias Barbosa",
+                "Matias Cardoso","Matipó","Mato Verde","Matozinhos","Matutina","Medeiros","Medina",
+                "Mendes Pimentel","Mercês","Mesquita","Minas Novas","Minduri","Mirabela","Miradouro",
+                "Miraí","Miravânia","Moeda","Moema","Monjolos","Monsenhor Paulo","Montalvânia",
+                "Monte Alegre de Minas","Monte Azul","Monte Belo","Monte Carmelo","Monte Formoso",
+                "Monte Santo de Minas","Monte Sião","Montes Claros","Montezuma","Morada Nova de Minas",
+                "Morro da Garça","Morro do Pilar","Munhoz","Muriaé","Mutum","Muzambinho","Nacip Raydan",
+                "Nanuque","Naque","Natalândia","Natércia","Nazareno","Nepomuceno","Ninheira","Nova Belém",
+                "Nova Era","Nova Lima","Nova Módica","Nova Ponte","Nova Porteirinha","Nova Resende",
+                "Nova Serrana","Nova União","Novo Cruzeiro","Novo Oriente de Minas","Novorizonte",
+                "Olaria","Olhos d'Água","Olímpio Noronha","Oliveira","Oliveira Fortes","Onça de Pitangui",
+                "Oratórios","Orizânia","Ouro Branco","Ouro Fino","Ouro Preto","Ouro Verde de Minas",
+                "Padre Carvalho","Padre Paraíso","Pai Pedro","Paineiras","Pains","Paiva","Palma",
+                "Palmópolis","Papagaios","Paracatu","Pará de Minas","Paraguaçu","Paraisópolis","Paraopeba",
+                "Passa Quatro","Passa Tempo","Passa Vinte","Passabém","Passos","Patis","Patos de Minas",
+                "Patrocínio","Patrocínio do Muriaé","Paula Cândido","Paulistas","Pavão","Peçanha",
+                "Pedra Azul","Pedra Bonita","Pedra do Anta","Pedra do Indaiá","Pedra Dourada","Pedralva",
+                "Pedras de Maria da Cruz","Pedrinópolis","Pedro Leopoldo","Pedro Teixeira","Pequeri",
+                "Pequi","Perdigão","Perdizes","Perdões","Periquito","Pescador","Piau","Piedade de Caratinga",
+                "Piedade de Ponte Nova","Piedade do Rio Grande","Piedade dos Gerais","Pimenta","Pingo d'Água",
+                "Pintópolis","Piracema","Pirajuba","Piranga","Piranguçu","Piranguinho","Pirapetinga",
+                "Pirapora","Piraúba","Pitangui","Piumhi","Planura","Poço Fundo","Poços de Caldas",
+                "Pocrane","Pompéu","Ponte Nova","Ponto Chique","Ponto dos Volantes","Porteirinha",
+                "Porto Firme","Poté","Pouso Alegre","Pouso Alto","Prados","Prata","Pratápolis",
+                "Pratinha","Presidente Bernardes","Presidente Juscelino","Presidente Kubitschek",
+                "Presidente Olegário","Prudente de Morais","Quartel Geral","Queluzito","Raposos",
+                "Raul Soares","Recreio","Reduto","Resende Costa","Resplendor","Ressaquinha","Riachinho",
+                "Riacho dos Machados","Ribeirão das Neves","Ribeirão Vermelho","Rio Acima","Rio Casca",
+                "Rio do Prado","Rio Doce","Rio Espera","Rio Manso","Rio Novo","Rio Paranaíba",
+                "Rio Pardo de Minas","Rio Piracicaba","Rio Pomba","Rio Preto","Rio Vermelho","Ritápolis",
+                "Rochedo de Minas","Rodeiro","Romaria","Rosário da Limeira","Rubelita","Rubim","Sabará",
+                "Sabinópolis","Sacramento","Salinas","Salto da Divisa","Santa Bárbara","Santa Bárbara do Leste",
+                "Santa Bárbara do Monte Verde","Santa Bárbara do Tugúrio","Santa Cruz de Minas","Santa Cruz de Salinas",
+                "Santa Cruz do Escalvado","Santa Efigênia de Minas","Santa Fé de Minas","Santa Helena de Minas",
+                "Santa Juliana","Santa Luzia","Santa Margarida","Santa Maria de Itabira","Santa Maria do Salto",
+                "Santa Maria do Suaçuí","Santa Rita de Caldas","Santa Rita de Ibitipoca","Santa Rita de Jacutinga",
+                "Santa Rita de Minas","Santa Rita do Itueto","Santa Rita do Sapucaí","Santa Rosa da Serra",
+                "Santa Vitória","Santana da Vargem","Santana de Cataguases","Santana de Pirapama",
+                "Santana do Deserto","Santana do Garambéu","Santana do Jacaré","Santana do Manhuaçu",
+                "Santana do Paraíso","Santana do Riacho","Santana dos Montes","Santo Antônio do Amparo",
+                "Santo Antônio do Aventureiro","Santo Antônio do Grama","Santo Antônio do Itambé",
+                "Santo Antônio do Jacinto","Santo Antônio do Monte","Santo Antônio do Retiro",
+                "Santo Antônio do Rio Abaixo","Santo Hipólito","Santos Dumont","São Bento Abade",
+                "São Brás do Suaçuí","São Domingos das Dores","São Domingos do Prata","São Félix de Minas",
+                "São Francisco","São Francisco de Paula","São Francisco de Sales","São Francisco do Glória",
+                "São Geraldo","São Geraldo da Piedade","São Geraldo do Baixio","São Gonçalo do Abaeté",
+                "São Gonçalo do Pará","São Gonçalo do Rio Abaixo","São Gonçalo do Rio Preto","São Gonçalo do Sapucaí",
+                "São Gotardo","São João Batista do Glória","São João da Lagoa","São João da Mata",
+                "São João da Ponte","São João das Missões","São João del-Rei","São João do Manhuaçu",
+                "São João do Manteninha","São João do Oriente","São João do Pacuí","São João do Paraíso",
+                "São João Evangelista","São João Nepomuceno","São Joaquim de Bicas","São José da Barra",
+                "São José da Lapa","São José da Safira","São José da Varginha","São José do Alegre",
+                "São José do Divino","São José do Goiabal","São José do Jacuri","São José do Mantimento",
+                "São Lourenço","São Miguel do Anta","São Pedro da União","São Pedro do Suaçuí",
+                "São Pedro dos Ferros","São Romão","São Roque de Minas","São Sebastião da Bela Vista",
+                "São Sebastião da Vargem Alegre","São Sebastião do Anta","São Sebastião do Maranhão",
+                "São Sebastião do Oeste","São Sebastião do Paraíso","São Sebastião do Rio Preto",
+                "São Sebastião do Rio Verde","São Thomé das Letras","São Tiago","São Tomás de Aquino",
+                "São Vicente de Minas","Sapucaí-Mirim","Sardoá","Sarzedo","Sem-Peixe","Senador Amaral",
+                "Senador Cortes","Senador Firmino","Senador José Bento","Senador Modestino Gonçalves",
+                "Senhora de Oliveira","Senhora do Porto","Senhora dos Remédios","Sericita","Seritinga",
+                "Serra Azul de Minas","Serra da Saudade","Serra do Salitre","Serra dos Aimorés","Serrania",
+                "Serranópolis de Minas","Serranos","Serro","Sete Lagoas","Setubinha","Silveirânia",
+                "Silvianópolis","Simão Pereira","Simonésia","Sobrália","Soledade de Minas","Tabuleiro",
+                "Taiobeiras","Taparuba","Tapira","Tapiraí","Taquaraçu de Minas","Tarumirim","Teixeiras",
+                "Teófilo Otoni","Timóteo","Tiradentes","Tiros","Tocantins","Tocos do Moji","Toledo",
+                "Tombos","Três Corações","Três Marias","Três Pontas","Tumiritinga","Tupaciguara",
+                "Turmalina","Turvolândia","Ubá","Ubaí","Ubaporanga","Uberaba","Uberlândia",
+                "Umburatiba","Unaí","União de Minas","Uruana de Minas","Urucânia","Urucuia",
+                "Vargem Alegre","Vargem Bonita","Vargem Grande do Rio Pardo","Varginha","Varjão de Minas",
+                "Várzea da Palma","Varzelândia","Vazante","Verdelândia","Veredinha","Veríssimo",
+                "Vermelho Novo","Vespasiano","Viçosa","Vieiras","Virgem da Lapa","Virgínia",
+                "Virginópolis","Virgolândia","Visconde do Rio Branco","Volta Grande","Wenceslau Braz"
+            ]
+        },
+        "BA": {
+            name: "Bahia",
+            abbr: "BA",
+            color: "#00BCD4",
+            grid: buildBAGrid(),
+            cities: [
+                "Abaíra","Abaré","Acajutiba","Adustina","Água Fria","Aiquara","Alagoinhas","Alcobaça",
+                "Almadina","Amargosa","Amélia Rodrigues","América Dourada","Anagé","Andaraí","Andorinha",
+                "Angical","Anguera","Antas","Antônio Cardoso","Antônio Gonçalves","Aporá","Apuarema",
+                "Araçás","Aracatu","Araci","Aramari","Arataca","Aratuípe","Aurelino Leal","Baianópolis",
+                "Baixa Grande","Banzaê","Barra","Barra da Estiva","Barra do Choça","Barra do Mendes",
+                "Barra do Rocha","Barreiras","Barro Alto","Barrocas","Barro Preto","Belmonte",
+                "Belo Campo","Biritinga","Boa Nova","Boa Vista do Tupim","Bom Jesus da Lapa",
+                "Bom Jesus da Serra","Boninal","Bonito","Boquira","Botuporã","Brejões","Brejolândia",
+                "Brotas de Macaúbas","Brumado","Buerarema","Buritirama","Caatiba","Cabaceiras do Paraguaçu",
+                "Cachoeira","Caculé","Caém","Caetanos","Caetité","Cafarnaum","Cairu","Caldeirão Grande",
+                "Camacan","Camaçari","Camamu","Campo Alegre de Lourdes","Campo Formoso","Canápolis",
+                "Canarana","Canavieiras","Candeal","Candeias","Candiba","Cândido Sales","Cansanção",
+                "Canudos","Capela do Alto Alegre","Capim Grosso","Caraíbas","Caravelas","Cardeal da Silva",
+                "Carinhanha","Casa Nova","Castro Alves","Catolândia","Catu","Caturama","Central",
+                "Chorrochó","Cícero Dantas","Cipó","Coaraci","Cocos","Conceição da Feira","Conceição do Almeida",
+                "Conceição do Coité","Conceição do Jacuípe","Conde","Condeúba","Contendas do Sincorá",
+                "Coração de Maria","Cordeiros","Coribe","Coronel João Sá","Correntina","Cotegipe",
+                "Cravolândia","Crisópolis","Cristópolis","Cruz das Almas","Curaçá","Dário Meira",
+                "Dias d'Ávila","Dom Basílio","Dom Macedo Costa","Elísio Medrado","Encruzilhada",
+                "Entre Rios","Érico Cardoso","Esplanada","Euclides da Cunha","Eunápolis","Fátima",
+                "Feira da Mata","Feira de Santana","Filadélfia","Firmino Alves","Floresta Azul",
+                "Formosa do Rio Preto","Gandu","Gavião","Gentio do Ouro","Glória","Gongogi",
+                "Governador Mangabeira","Guajeru","Guanambi","Guaratinga","Heliópolis","Iaçu",
+                "Ibiassucê","Ibicaraí","Ibicoara","Ibicuí","Ibipeba","Ibipitanga","Ibiquera",
+                "Ibirapitanga","Ibirapuã","Ibirataia","Ibitiara","Ibititá","Ibotirama","Ichu",
+                "Igaporã","Igrapiúna","Iguaí","Ilhéus","Inhambupe","Ipecaetá","Ipiaú","Ipirá",
+                "Ipupiara","Irajuba","Iramaia","Iraquara","Irará","Irecê","Itabela","Itaberaba",
+                "Itabuna","Itacaré","Itaeté","Itagi","Itagibá","Itagimirim","Itaguaçu da Bahia",
+                "Itaju do Colônia","Itajuípe","Itamaraju","Itamari","Itambé","Itanagra","Itanhém",
+                "Itaparica","Itapé","Itapebi","Itapetinga","Itapicuru","Itapitanga","Itaquara",
+                "Itarantim","Itatim","Itiruçu","Itiúba","Itororó","Ituaçu","Ituberá","Iuiú",
+                "Jaborandi","Jacaraci","Jacobina","Jaguaquara","Jaguarari","Jaguaripe","Jandaíra",
+                "Jequié","Jeremoabo","Jiquiriçá","Jitaúna","João Dourado","Juazeiro","Jucuruçu",
+                "Jussara","Jussari","Jussiape","Lafaiete Coutinho","Lagoa Real","Laje","Lajedão",
+                "Lajedinho","Lajedo do Tabocal","Lamarão","Lapão","Lauro de Freitas","Lençóis",
+                "Licínio de Almeida","Livramento de Nossa Senhora","Luís Eduardo Magalhães","Macajuba",
+                "Macarani","Macaúbas","Macururé","Madre de Deus","Maetinga","Maiquinique","Mairi",
+                "Malhada","Malhada de Pedras","Manoel Vitorino","Mansidão","Maracás","Maragogipe",
+                "Maraú","Marcionílio Souza","Mascote","Mata de São João","Matina","Medeiros Neto",
+                "Miguel Calmon","Milagres","Mirangaba","Mirante","Monte Santo","Morpará","Morro do Chapéu",
+                "Mortugaba","Mucugê","Mucuri","Mulungu do Morro","Mundo Novo","Muniz Ferreira",
+                "Muquém de São Francisco","Muritiba","Mutuípe","Nazaré","Nilo Peçanha","Nordestina",
+                "Nova Canaã","Nova Fátima","Nova Ibiá","Nova Itarana","Nova Redenção","Nova Soure",
+                "Nova Viçosa","Novo Horizonte","Novo Triunfo","Olindina","Oliveira dos Brejinhos",
+                "Ouriçangas","Ourolândia","Palmas de Monte Alto","Palmeiras","Paramirim","Paratinga",
+                "Paripiranga","Pau Brasil","Paulo Afonso","Pé de Serra","Pedrão","Pedro Alexandre",
+                "Piatã","Pilão Arcado","Pindaí","Pindobaçu","Pintadas","Piraí do Norte","Piripá",
+                "Piritiba","Planaltino","Planalto","Poções","Pojuca","Ponto Novo","Porto Seguro",
+                "Potiraguá","Prado","Presidente Dutra","Presidente Jânio Quadros","Presidente Tancredo Neves",
+                "Queimadas","Quijingue","Quixabeira","Rafael Jambeiro","Remanso","Retirolândia",
+                "Riachão das Neves","Riachão do Jacuípe","Riacho de Santana","Ribeira do Amparo",
+                "Ribeira do Pombal","Ribeirão do Largo","Rio de Contas","Rio do Antônio","Rio do Pires",
+                "Rio Real","Rodelas","Ruy Barbosa","Salinas da Margarida","Salvador","Santa Bárbara",
+                "Santa Brígida","Santa Cruz Cabrália","Santa Cruz da Vitória","Santa Inês","Santa Luzia",
+                "Santa Maria da Vitória","Santa Rita de Cássia","Santa Teresinha","Santaluz",
+                "Santana","Santanópolis","Santo Amaro","Santo Antônio de Jesus","Santo Estêvão",
+                "São Desidério","São Domingos","São Felipe","São Félix","São Félix do Coribe",
+                "São Francisco do Conde","São Gabriel","São Gonçalo dos Campos","São José da Vitória",
+                "São José do Jacuípe","São Miguel das Matas","São Sebastião do Passé","Sapeaçu",
+                "Sátiro Dias","Saubara","Saúde","Seabra","Sebastião Laranjeiras","Senhor do Bonfim",
+                "Sento Sé","Serra do Ramalho","Serra Dourada","Serra Preta","Serrinha","Serrolândia",
+                "Simões Filho","Sítio do Mato","Sítio do Quinto","Sobradinho","Souto Soares",
+                "Tabocas do Brejo Velho","Tanhaçu","Tanque Novo","Tanquinho","Taperoá","Tapiramutá",
+                "Teixeira de Freitas","Teodoro Sampaio","Teofilândia","Teolândia","Terra Nova",
+                "Tremedal","Tucano","Uauá","Ubaíra","Ubaitaba","Ubatã","Uibaí","Umburanas",
+                "Una","Urandi","Uruçuca","Utinga","Valença","Valente","Várzea da Roça","Várzea do Poço",
+                "Várzea Nova","Varzedo","Vera Cruz","Vereda","Vitória da Conquista","Wagner",
+                "Wanderley","Wenceslau Guimarães","Xique-Xique"
+            ]
+        },
+        "PR": {
+            name: "Paraná",
+            abbr: "PR",
+            color: "#4CAF50",
+            grid: buildPRGrid(),
+            cities: [
+                "Abatiá","Adrianópolis","Agudos do Sul","Almirante Tamandaré","Altamira do Paraná",
+                "Alto Paraná","Alto Piquiri","Altônia","Alvorada do Sul","Amaporã","Ampére","Anahy",
+                "Andirá","Ângulo","Antonina","Antônio Olinto","Apucarana","Arapongas","Arapoti",
+                "Arapuã","Araruna","Araucária","Ariranha do Ivaí","Assaí","Assis Chateaubriand",
+                "Astorga","Atalaia","Balsa Nova","Bandeirantes","Barbosa Ferraz","Barra do Jacaré",
+                "Barracão","Bela Vista da Caroba","Bela Vista do Paraíso","Bituruna","Boa Esperança",
+                "Boa Esperança do Iguaçu","Boa Ventura de São Roque","Boa Vista da Aparecida",
+                "Bocaiúva do Sul","Bom Jesus do Sul","Bom Sucesso","Bom Sucesso do Sul","Borrazópolis",
+                "Braganey","Brasilândia do Sul","Cafeara","Cafelândia","Cafezal do Sul","Califórnia",
+                "Cambará","Cambé","Cambira","Campina da Lagoa","Campina do Simão","Campina Grande do Sul",
+                "Campo Bonito","Campo do Tenente","Campo Largo","Campo Magro","Campo Mourão",
+                "Cândido de Abreu","Candói","Cantagalo","Capanema","Capitão Leônidas Marques",
+                "Carambeí","Carlópolis","Cascavel","Castro","Catanduvas","Centenário do Sul",
+                "Cerro Azul","Céu Azul","Chopinzinho","Cianorte","Cidade Gaúcha","Clevelândia",
+                "Colombo","Colorado","Congonhinhas","Conselheiro Mairinck","Contenda","Corbélia",
+                "Cornélio Procópio","Coronel Domingos Soares","Coronel Vivida","Corumbataí do Sul",
+                "Cruz Machado","Cruzeiro do Iguaçu","Cruzeiro do Oeste","Cruzeiro do Sul","Cruzmaltina",
+                "Curitiba","Curiúva","Diamante do Norte","Diamante do Sul","Diamante d'Oeste",
+                "Dois Vizinhos","Douradina","Doutor Camargo","Doutor Ulysses","Enéas Marques",
+                "Engenheiro Beltrão","Entre Rios do Oeste","Esperança Nova","Espigão Alto do Iguaçu",
+                "Farol","Faxinal","Fazenda Rio Grande","Fênix","Fernandes Pinheiro","Figueira",
+                "Flor da Serra do Sul","Floraí","Floresta","Florestópolis","Flórida","Formosa do Oeste",
+                "Foz do Iguaçu","Foz do Jordão","Francisco Alves","Francisco Beltrão","General Carneiro",
+                "Godoy Moreira","Goioerê","Goioxim","Grandes Rios","Guaíra","Guairaçá","Guamiranga",
+                "Guapirama","Guaporema","Guaraci","Guaraniaçu","Guarapuava","Guaraqueçaba",
+                "Guaratuba","Honório Serpa","Ibaiti","Ibema","Ibiporã","Iporã","Iracema do Oeste",
+                "Irati","Iretama","Itaguajé","Itaipulândia","Itambaracá","Itambé","Itapejara d'Oeste",
+                "Itaperuçu","Itaúna do Sul","Ivaí","Ivaiporã","Ivaté","Ivatuba","Jaboti","Jacarezinho",
+                "Jaguapitã","Jaguariaíva","Jandaia do Sul","Janiópolis","Japira","Japurá","Jardim Alegre",
+                "Jardim Olinda","Jataizinho","Jesuítas","Joaquim Távora","Jundiaí do Sul","Juranda",
+                "Jussara","Kaloré","Lapa","Laranjal","Laranjeiras do Sul","Leópolis","Lidianópolis",
+                "Lindoeste","Loanda","Lobato","Londrina","Luiziana","Lunardelli","Lupionópolis",
+                "Mallet","Mamborê","Mandaguaçu","Mandaguari","Mandirituba","Manfrinópolis","Mangueirinha",
+                "Manoel Ribas","Marechal Cândido Rondon","Maria Helena","Marialva","Marilândia do Sul",
+                "Marilena","Mariluz","Maringá","Mariópolis","Maripá","Marmeleiro","Marquinho",
+                "Marumbi","Matelândia","Matinhos","Mato Rico","Mauá da Serra","Medianeira","Mercedes",
+                "Mirador","Miraselva","Missal","Moreira Sales","Morretes","Munhoz de Melo",
+                "Nossa Senhora das Graças","Nova Aliança do Ivaí","Nova América da Colina","Nova Aurora",
+                "Nova Cantu","Nova Esperança","Nova Esperança do Sudoeste","Nova Fátima","Nova Laranjeiras",
+                "Nova Londrina","Nova Olímpia","Nova Prata do Iguaçu","Nova Santa Bárbara","Nova Santa Rosa",
+                "Nova Tebas","Novo Itacolomi","Ortigueira","Ourizona","Ouro Verde do Oeste","Paiçandu",
+                "Palmas","Palmeira","Palmital","Palotina","Paraíso do Norte","Paranacity","Paranaguá",
+                "Paranapoema","Paranavaí","Pato Bragado","Pato Branco","Paula Freitas","Paulo Frontin",
+                "Peabiru","Perobal","Pérola","Pérola d'Oeste","Piên","Pinhais","Pinhal de São Bento",
+                "Pinhalão","Pinhão","Piraí do Sul","Piraquara","Pitanga","Pitangueiras","Planaltina do Paraná",
+                "Planalto","Ponta Grossa","Pontal do Paraná","Porecatu","Porto Amazonas","Porto Barreiro",
+                "Porto Rico","Porto Vitória","Prado Ferreira","Pranchita","Presidente Castelo Branco",
+                "Primeiro de Maio","Prudentópolis","Quarto Centenário","Quatiguá","Quatro Barras",
+                "Quatro Pontes","Quedas do Iguaçu","Querência do Norte","Quinta do Sol","Quitandinha",
+                "Ramilândia","Rancho Alegre","Rancho Alegre d'Oeste","Realeza","Rebouças","Renascença",
+                "Reserva","Reserva do Iguaçu","Ribeirão Claro","Ribeirão do Pinhal","Rio Azul",
+                "Rio Bom","Rio Bonito do Iguaçu","Rio Branco do Ivaí","Rio Branco do Sul","Rio Negro",
+                "Rolândia","Roncador","Rondon","Rosário do Ivaí","Sabáudia","Salgado Filho",
+                "Salto do Itararé","Salto do Lontra","Santa Amélia","Santa Cecília do Pavão",
+                "Santa Cruz de Monte Castelo","Santa Fé","Santa Helena","Santa Inês","Santa Isabel do Ivaí",
+                "Santa Izabel do Oeste","Santa Lúcia","Santa Maria do Oeste","Santa Mariana",
+                "Santa Mônica","Santa Tereza do Oeste","Santa Terezinha de Itaipu","Santana do Itararé",
+                "Santo Antônio da Platina","Santo Antônio do Caiuá","Santo Antônio do Paraíso",
+                "Santo Antônio do Sudoeste","Santo Inácio","São Carlos do Ivaí","São Jerônimo da Serra",
+                "São João","São João do Caiuá","São João do Ivaí","São João do Triunfo","São Jorge do Ivaí",
+                "São Jorge do Patrocínio","São Jorge d'Oeste","São José da Boa Vista","São José das Palmeiras",
+                "São José dos Pinhais","São Manoel do Paraná","São Mateus do Sul","São Miguel do Iguaçu",
+                "São Pedro do Iguaçu","São Pedro do Ivaí","São Pedro do Paraná","São Sebastião da Amoreira",
+                "São Tomé","Sapopema","Sarandi","Saudade do Iguaçu","Sengés","Serranópolis do Iguaçu",
+                "Sertaneja","Sertanópolis","Siqueira Campos","Sulina","Tamarana","Tamboara","Tapejara",
+                "Tapira","Teixeira Soares","Telêmaco Borba","Terra Boa","Terra Rica","Terra Roxa",
+                "Tibagi","Tijucas do Sul","Toledo","Tomazina","Três Barras do Paraná","Tunas do Paraná",
+                "Tuneiras do Oeste","Tupãssi","Turvo","Ubiratã","Umuarama","União da Vitória",
+                "Uniflor","Uraí","Ventania","Vera Cruz do Oeste","Verê","Virmond","Vitorino",
+                "Wenceslau Braz","Xambrê"
+            ]
+        },
+        "RS": {
+            name: "Rio Grande do Sul",
+            abbr: "RS",
+            color: "#3F51B5",
+            grid: buildRSGrid(),
+            cities: [
+                "Aceguá","Água Santa","Agudo","Ajuricaba","Alecrim","Alegrete","Alegria","Almirante Tamandaré do Sul",
+                "Alpestre","Alto Alegre","Alto Feliz","Alvorada","Amaral Ferrador","Ametista do Sul",
+                "André da Rocha","Anta Gorda","Antônio Prado","Arambaré","Araricá","Aratiba","Arroio do Meio",
+                "Arroio do Padre","Arroio do Sal","Arroio do Tigre","Arroio dos Ratos","Arroio Grande",
+                "Arvorezinha","Augusto Pestana","Áurea","Bagé","Balneário Pinhal","Barão","Barão de Cotegipe",
+                "Barão do Triunfo","Barra do Guarita","Barra do Quaraí","Barra do Ribeiro","Barra do Rio Azul",
+                "Barra Funda","Barracão","Barros Cassal","Benjamin Constant do Sul","Bento Gonçalves","Boa Vista das Missões",
+                "Boa Vista do Buricá","Boa Vista do Cadeado","Boa Vista do Incra","Boa Vista do Sul","Bom Jesus",
+                "Bom Princípio","Bom Progresso","Bom Retiro do Sul","Boqueirão do Leão","Bossoroca","Bozano",
+                "Braga","Brochier","Butiá","Caçapava do Sul","Cacequi","Cachoeira do Sul","Cachoeirinha","Cacique Doble",
+                "Caibaté","Caiçara","Camaquã","Camargo","Cambará do Sul","Campestre da Serra","Campina das Missões",
+                "Campinas do Sul","Campo Bom","Campo Novo","Campos Borges","Candelária","Cândido Godói","Candiota",
+                "Canela","Canguçu","Canoas","Canudos do Vale","Capão Bonito do Sul","Capão da Canoa","Capão do Cipó",
+                "Capão do Leão","Capela de Santana","Capitão","Capivari do Sul","Caraá","Carazinho","Carlos Barbosa",
+                "Carlos Gomes","Casca","Caseiros","Catuípe","Caxias do Sul","Centenário","Cerrito","Cerro Branco",
+                "Cerro Grande","Cerro Grande do Sul","Cerro Largo","Chapada","Charqueadas","Charrua","Chiapetta",
+                "Chuí","Chuvisca","Cidreira","Ciríaco","Colinas","Colorado","Condor","Constantina","Coqueiro Baixo",
+                "Coqueiros do Sul","Coronel Barros","Coronel Bicaco","Coronel Pilar","Cotiporã","Coxilha","Crissiumal",
+                "Cristal","Cristal do Sul","Cruz Alta","Cruzaltense","Cruzeiro do Sul","David Canabarro","Derrubadas",
+                "Dezesseis de Novembro","Dilermando de Aguiar","Dois Irmãos","Dois Irmãos das Missões","Dois Lajeados",
+                "Dom Feliciano","Dom Pedrito","Dom Pedro de Alcântara","Dona Francisca","Doutor Maurício Cardoso",
+                "Doutor Ricardo","Eldorado do Sul","Encantado","Encruzilhada do Sul","Engenho Velho","Entre Rios do Sul",
+                "Entre-Ijuís","Erebango","Erechim","Ernestina","Erval Grande","Erval Seco","Esmeralda","Esperança do Sul",
+                "Espumoso","Estação","Estância Velha","Esteio","Estrela","Estrela Velha","Eugênio de Castro","Fagundes Varela",
+                "Farroupilha","Faxinal do Soturno","Faxinalzinho","Fazenda Vilanova","Feliz","Flores da Cunha",
+                "Floriano Peixoto","Fontoura Xavier","Formigueiro","Forquetinha","Fortaleza dos Valos","Frederico Westphalen",
+                "Garibaldi","Garruchos","Gaurama","General Câmara","Gentil","Getúlio Vargas","Giruá","Glorinha",
+                "Gramado","Gramado dos Loureiros","Gramado Xavier","Gravataí","Guabiju","Guaíba","Guaporé","Guarani das Missões",
+                "Harmonia","Herval","Herveiras","Horizontina","Hulha Negra","Humaitá","Ibarama","Ibiaçá","Ibiraiaras",
+                "Ibirapuitã","Ibirubá","Igrejinha","Ijuí","Ilópolis","Imbé","Imigrante","Independência","Inhacorá",
+                "Ipê","Ipiranga do Sul","Iraí","Itaara","Itacurubi","Itapuca","Itaqui","Itati","Itatiba do Sul",
+                "Ivorá","Ivoti","Jaboticaba","Jacuizinho","Jacutinga","Jaguarão","Jaguari","Jaquirana","Jari",
+                "Jóia","Júlio de Castilhos","Lagoa Bonita do Sul","Lagoa dos Três Cantos","Lagoa Vermelha","Lagoão",
+                "Lajeado","Lajeado do Bugre","Lavras do Sul","Liberato Salzano","Lindolfo Collor","Linha Nova",
+                "Maçambara","Machadinho","Mampituba","Manoel Viana","Maquiné","Maratá","Marau","Marcelino Ramos",
+                "Mariana Pimentel","Mariano Moro","Marques de Souza","Mata","Mato Castelhano","Mato Leitão","Mato Queimado",
+                "Maximiliano de Almeida","Minas do Leão","Miraguaí","Montauri","Monte Alegre dos Campos","Monte Belo do Sul",
+                "Montenegro","Mormaço","Morrinhos do Sul","Morro Redondo","Morro Reuter","Mostardas","Muçum","Muitos Capões",
+                "Muliterno","Não-Me-Toque","Nicolau Vergueiro","Nonoai","Nova Alvorada","Nova Araçá","Nova Bassano",
+                "Nova Boa Vista","Nova Bréscia","Nova Candelária","Nova Esperança do Sul","Nova Hartz","Nova Pádua",
+                "Nova Palma","Nova Petrópolis","Nova Prata","Nova Ramada","Nova Roma do Sul","Nova Santa Rita","Novo Barreiro",
+                "Novo Cabrais","Novo Hamburgo","Novo Machado","Novo Tiradentes","Novo Xingu","Osório","Paim Filho",
+                "Palmares do Sul","Palmeira das Missões","Palmitinho","Panambi","Pantano Grande","Paraí","Paraíso do Sul",
+                "Pareci Novo","Parobé","Passa Sete","Passo do Sobrado","Passo Fundo","Paulo Bento","Paverama","Pedras Altas",
+                "Pedro Osório","Pejuçara","Pelotas","Picada Café","Pinhal","Pinhal da Serra","Pinhal Grande","Pinheirinho do Vale",
+                "Pinheiro Machado","Pinto Bandeira","Pirapó","Piratini","Planalto","Poço das Antas","Pontão","Ponte Preta",
+                "Portão","Porto Alegre","Porto Lucena","Porto Mauá","Porto Vera Cruz","Porto Xavier","Pouso Novo","Presidente Lucena",
+                "Progresso","Protásio Alves","Putinga","Quaraí","Quatro Irmãos","Quevedos","Quinze de Novembro","Redentora",
+                "Relvado","Restinga Seca","Rio dos Índios","Rio Grande","Rio Pardo","Riozinho","Roca Sales","Rodeio Bonito",
+                "Rolador","Rolante","Ronda Alta","Rondinha","Roque Gonzales","Rosário do Sul","Sagrada Família","Saldanha Marinho",
+                "Salto do Jacuí","Salvador das Missões","Salvador do Sul","Sananduva","Santa Bárbara do Sul","Santa Cecília do Sul",
+                "Santa Clara do Sul","Santa Cruz do Sul","Santa Margarida do Sul","Santa Maria","Santa Maria do Herval","Santa Rosa",
+                "Santa Tereza","Santa Vitória do Palmar","Santana da Boa Vista","Santana do Livramento","Santiago","Santo Ângelo",
+                "Santo Antônio da Patrulha","Santo Antônio das Missões","Santo Antônio do Palma","Santo Antônio do Planalto",
+                "Santo Augusto","Santo Cristo","Santo Expedito do Sul","São Borja","São Domingos do Sul","São Francisco de Assis",
+                "São Francisco de Paula","São Gabriel","São Jerônimo","São João da Urtiga","São João do Polêsine",
+                "São Jorge","São José das Missões","São José do Herval","São José do Hortêncio","São José do Inhacorá",
+                "São José do Norte","São José do Ouro","São José do Sul","São José dos Ausentes","São Leopoldo","São Lourenço do Sul",
+                "São Luiz Gonzaga","São Marcos","São Martinho","São Martinho da Serra","São Miguel das Missões",
+                "São Nicolau","São Paulo das Missões","São Pedro da Serra","São Pedro das Missões","São Pedro do Butiá",
+                "São Pedro do Sul","São Sebastião do Caí","São Sepé","São Valentim","São Valentim do Sul",
+                "São Valério do Sul","São Vendelino","São Vicente do Sul","Sapiranga","Sapucaia do Sul","Sarandi","Seberi",
+                "Sede Nova","Segredo","Selbach","Senador Salgado Filho","Sentinela do Sul","Serafina Corrêa","Sério","Sertão",
+                "Sertão Santana","Sete de Setembro","Severiano de Almeida","Silveira Martins","Sinimbu","Sobradinho","Soledade",
+                "Tabaí","Tapejara","Tapera","Tapes","Taquara","Taquari","Taquaruçu do Sul","Tavares","Tenente Portela",
+                "Terra de Areia","Teutônia","Tio Hugo","Tiradentes do Sul","Toropi","Torres","Tramandaí","Travesseiro",
+                "Três Arroios","Três Cachoeiras","Três Coroas","Três de Maio","Três Forquilhas","Três Palmeiras","Três Passos",
+                "Trindade do Sul","Triunfo","Tucunduva","Tunas","Tupanci do Sul","Tupanciretã","Tupandi","Tuparendi","Turuçu",
+                "Ubiretama","União da Serra","Unistalda","Uruguaiana","Vacaria","Vale do Sol","Vale Real","Vale Verde",
+                "Vanini","Venâncio Aires","Vera Cruz","Veranópolis","Vespasiano Correa","Viadutos","Viamão","Vicente Dutra",
+                "Victor Graeff","Vila Flores","Vila Lângaro","Vila Maria","Vila Nova do Sul","Vista Alegre","Vista Alegre do Prata",
+                "Vista Gaúcha","Vitória das Missões","Westfália","Xangri-lá"
+            ]
+        },
+        "SC": {
+            name: "Santa Catarina",
+            abbr: "SC",
+            color: "#E91E63",
+            grid: buildSCGrid(),
+            cities: [
+                "Abdon Batista","Abelardo Luz","Agrolândia","Agronômica","Água Doce","Águas de Chapecó",
+                "Águas Frias","Águas Mornas","Alfredo Wagner","Alto Bela Vista","Anchieta","Angelina",
+                "Anita Garibaldi","Anitápolis","Antônio Carlos","Apiúna","Arabutã","Araquari","Araranguá",
+                "Armazém","Arroio Trinta","Arvoredo","Ascurra","Atalanta","Aurora","Balneário Arroio do Silva",
+                "Balneário Barra do Sul","Balneário Camboriú","Balneário Gaivota","Balneário Piçarras",
+                "Balneário Rincão","Bandeirante","Barra Bonita","Barra Velha","Bela Vista do Toldo",
+                "Belmonte","Benedito Novo","Biguaçu","Blumenau","Bocaina do Sul","Bom Jardim da Serra",
+                "Bom Jesus","Bom Jesus do Oeste","Bom Retiro","Bombinhas","Botuverá","Braço do Norte",
+                "Braço do Trombudo","Brunópolis","Brusque","Caçador","Caiçara","Camboriú","Capão Alto",
+                "Capinzal","Capivari de Baixo","Catanduvas","Caxambu do Sul","Celso Ramos","Cerro Negro",
+                "Chapadão do Lageado","Chapecó","Cocal do Sul","Concórdia","Cordilheira Alta","Coronel Freitas",
+                "Coronel Martins","Correia Pinto","Corupá","Criciúma","Cunha Porã","Cunhataí","Curitibanos",
+                "Descanso","Dionísio Cerqueira","Dona Emma","Doutor Pedrinho","Entre Rios","Ermo","Erval Velho",
+                "Faxinal dos Guedes","Flor do Sertão","Florianópolis","Formosa do Sul","Forquilhinha",
+                "Fraiburgo","Frei Rogério","Galvão","Garopaba","Garuva","Gaspar","Governador Celso Ramos",
+                "Grão-Pará","Gravatal","Guabiruba","Guaraciaba","Guaramirim","Guarujá do Sul","Guatambú",
+                "Herval d'Oeste","Ibiam","Ibicaré","Ibirama","Ilhota","Imaruí","Imbituba","Imbuia",
+                "Indaial","Iomerê","Ipira","Iporã do Oeste","Ipuaçu","Ipumirim","Iraceminha","Irani",
+                "Irati","Irineópolis","Itá","Itaiópolis","Itajaí","Itapema","Itapiranga","Itapoá",
+                "Ituporanga","Jaborá","Jacinto Machado","Jaguaruna","Jaraguá do Sul","Jardinópolis","Joaçaba",
+                "Joinville","José Boiteux","Jupiá","Lacerdópolis","Lages","Laguna","Lajeado Grande","Laurentino",
+                "Lauro Muller","Lebon Régis","Leoberto Leal","Lindóia do Sul","Lontras","Luiz Alves",
+                "Luzerna","Macieira","Mafra","Major Gercino","Major Vieira","Maracajá","Maravilha",
+                "Marema","Massaranduba","Matos Costa","Meleiro","Mirim Doce","Modelo","Mondaí","Monte Carlo",
+                "Monte Castelo","Morro da Fumaça","Morro Grande","Navegantes","Nova Erechim","Nova Itaberaba",
+                "Nova Trento","Nova Veneza","Novo Horizonte","Orleans","Otacílio Costa","Ouro","Ouro Verde",
+                "Paial","Painel","Palhoça","Palma Sola","Palmeira","Palmitos","Papanduva","Paraíso",
+                "Passo de Torres","Passos Maia","Paulo Lopes","Pedras Grandes","Penha","Peritiba",
+                "Pescaria Brava","Petrolândia","Pinhalzinho","Pinheiro Preto","Piratuba","Planalto Alegre",
+                "Pomerode","Ponte Alta","Ponte Alta do Norte","Ponte Serrada","Porto Belo","Porto União",
+                "Pouso Redondo","Praia Grande","Presidente Castello Branco","Presidente Getúlio","Presidente Nereu",
+                "Princesa","Quilombo","Rancho Queimado","Rio das Antas","Rio do Campo","Rio do Oeste",
+                "Rio do Sul","Rio dos Cedros","Rio Fortuna","Rio Negrinho","Rio Rufino","Riqueza",
+                "Rodeio","Romelândia","Salete","Saltinho","Salto Veloso","Sangão","Santa Cecília",
+                "Santa Helena","Santa Rosa de Lima","Santa Rosa do Sul","Santa Terezinha","Santa Terezinha do Progresso",
+                "Santiago do Sul","Santo Amaro da Imperatriz","São Bento do Sul","São Bernardino","São Bonifácio",
+                "São Carlos","São Cristóvão do Sul","São Domingos","São Francisco do Sul","São João Batista",
+                "São João do Itaperiú","São João do Oeste","São João do Sul","São Joaquim","São José",
+                "São José do Cedro","São José do Cerrito","São Lourenço do Oeste","São Ludgero","São Martinho",
+                "São Miguel da Boa Vista","São Miguel do Oeste","São Pedro de Alcântara","Saudades","Schroeder",
+                "Seara","Serra Alta","Siderópolis","Sombrio","Sul Brasil","Taió","Tangará","Tigrinhos",
+                "Tijucas","Timbé do Sul","Timbó","Timbó Grande","Três Barras","Treviso","Treze de Maio",
+                "Treze Tílias","Trombudo Central","Tubarão","Tunápolis","Turvo","União do Oeste","Urubici",
+                "Urupema","Urussanga","Vargeão","Vargem","Vargem Bonita","Vidal Ramos","Videira",
+                "Vitor Meireles","Witmarsum","Xanxerê","Xavantina","Xaxim","Zortéa"
+            ]
+        },
+        "ES": {
+            name: "Espírito Santo",
+            abbr: "ES",
+            color: "#FF9800",
+            grid: buildESGrid(),
+            cities: [
+                "Afonso Cláudio","Água Doce do Norte","Águia Branca","Alegre","Alfredo Chaves","Alto Rio Novo",
+                "Anchieta","Apiacá","Aracruz","Atilio Vivacqua","Baixo Guandu","Barra de São Francisco",
+                "Boa Esperança","Bom Jesus do Norte","Brejetuba","Cachoeiro de Itapemirim","Cariacica",
+                "Castelo","Colatina","Conceição da Barra","Conceição do Castelo","Divino de São Lourenço",
+                "Domingos Martins","Dores do Rio Preto","Ecoporanga","Fundão","Governador Lindenberg",
+                "Guaçuí","Guarapari","Ibatiba","Ibiraçu","Ibitirama","Iconha","Irupi","Itaguaçu",
+                "Itapemirim","Itarana","Iúna","Jaguaré","Jerônimo Monteiro","João Neiva","Laranja da Terra",
+                "Linhares","Mantenópolis","Marataízes","Marechal Floriano","Marilândia","Mimoso do Sul",
+                "Montanha","Mucurici","Muniz Freire","Muqui","Nova Venécia","Pancas","Pedro Canário",
+                "Pinheiros","Piúma","Ponto Belo","Presidente Kennedy","Rio Bananal","Rio Novo do Sul",
+                "Santa Leopoldina","Santa Maria de Jetibá","Santa Teresa","São Domingos do Norte",
+                "São Gabriel da Palha","São José do Calçado","São Mateus","São Roque do Canaã","Serra",
+                "Sooretama","Vargem Alta","Venda Nova do Imigrante","Viana","Vila Pavão","Vila Valério",
+                "Vila Velha","Vitória"
+            ]
+        },
+        "PE": {
+            name: "Pernambuco",
+            abbr: "PE",
+            color: "#607D8B",
+            grid: buildPEGrid(),
+            cities: [
+                "Abreu e Lima","Afogados da Ingazeira","Afrânio","Agrestina","Água Preta","Águas Belas",
+                "Alagoinha","Aliança","Altinho","Amaraji","Angelim","Araçoiaba","Araripina","Arcoverde",
+                "Barra de Guabiraba","Barreiros","Belém de Maria","Belém de São Francisco","Belo Jardim",
+                "Betânia","Bezerros","Bodocó","Bom Conselho","Bom Jardim","Bonito","Brejão",
+                "Brejinho","Brejo da Madre de Deus","Buenos Aires","Buíque","Cabo de Santo Agostinho",
+                "Cabrobó","Cachoeirinha","Caetés","Calçado","Calumbi","Camaragibe","Camocim de São Félix",
+                "Camutanga","Canhotinho","Capoeiras","Carnaíba","Carnaubeira da Penha","Carpina","Caruaru",
+                "Casinhas","Catende","Cedro","Chã de Alegria","Chã Grande","Condado","Correntes",
+                "Cortês","Cumaru","Cupira","Custódia","Dormentes","Escada","Exu","Feira Nova",
+                "Fernando de Noronha","Ferreiros","Flores","Floresta","Frei Miguelinho","Gameleira",
+                "Garanhuns","Glória do Goitá","Goiana","Granito","Gravatá","Iati","Ibimirim",
+                "Ibirajuba","Igarassu","Iguaraci","Ilha de Itamaracá","Inajá","Ingazeira","Ipojuca",
+                "Ipubi","Itacuruba","Itaíba","Itambé","Itapetim","Itapissuma","Itaquitinga","Jaboatão dos Guararapes",
+                "Jaçati","Jaqueira","Jataúba","Jatobá","João Alfredo","Joaquim Nabuco","Jucati",
+                "Jupi","Jurema","Lagoa do Carro","Lagoa do Itaenga","Lagoa do Ouro","Lagoa dos Gatos",
+                "Lagoa Grande","Lajedo","Limoeiro","Macaparana","Machados","Manari","Maraial",
+                "Mirandiba","Moreilândia","Moreno","Nazaré da Mata","Olinda","Orobó","Orocó",
+                "Ouricuri","Palmares","Palmeirina","Panelas","Paranatama","Parnamirim","Passira",
+                "Paudalho","Paulista","Pedra","Pesqueira","Petrolândia","Petrolina","Poção",
+                "Pombos","Primavera","Quipapá","Quixaba","Recife","Riacho das Almas","Ribeirão",
+                "Rio Formoso","Sairé","Salgadinho","Salgueiro","Saloá","Sanharó","Santa Cruz",
+                "Santa Cruz da Baixa Verde","Santa Cruz do Capibaribe","Santa Filomena","Santa Maria da Boa Vista",
+                "Santa Maria do Cambucá","Santa Terezinha","São Benedito do Sul","São Bento do Una",
+                "São Caitano","São João","São Joaquim do Monte","São José da Coroa Grande","São José do Belmonte",
+                "São José do Egito","São Lourenço da Mata","São Vicente Ferrer","Serra Talhada","Serrita",
+                "Sertânia","Sirinhaém","Solidão","Surubim","Tabira","Tacaimbó","Tacaratu","Tamandaré",
+                "Taquaritinga do Norte","Terezinha","Tiúma","Toritama","Tracunhaém","Trindade","Triunfo",
+                "Tupanatinga","Tuparetama","Venturosa","Verdejante","Vertente do Lério","Vertentes","Vicência",
+                "Vitória de Santo Antão","Xexéu"
+            ]
+        },
+        "CE": {
+            name: "Ceará",
+            abbr: "CE",
+            color: "#795548",
+            grid: buildCEGrid(),
+            cities: [
+                "Abaiara","Acarape","Acaraú","Acopiara","Aiuaba","Alcântaras","Altaneira","Alto Santo",
+                "Amontada","Antonina do Norte","Apuiarés","Aquiraz","Aracati","Aracoiaba","Ararendá",
+                "Araripe","Aratuba","Arneiroz","Assaré","Aurora","Baixio","Banabuiú","Barbalha",
+                "Barreira","Barro","Barroquinha","Baturité","Beberibe","Bela Cruz","Boa Viagem",
+                "Brejo Santo","Camocim","Campos Sales","Canindé","Capistrano","Caridade","Cariré",
+                "Caririaçu","Cariús","Carnaubal","Cascavel","Catarina","Catunda","Caucaia","Cedro",
+                "Chaval","Choró","Chorozinho","Coreaú","Crateús","Crato","Croatá","Cruz",
+                "Deputado Irapuan Pinheiro","Ererê","Eusébio","Farias Brito","Forquilha","Fortaleza",
+                "Fortim","Frecheirinha","General Sampaio","Graça","Granja","Granjeiro","Groaíras",
+                "Guaiúba","Guaraciaba do Norte","Guaramiranga","Hidrolândia","Horizonte","Ibaretama",
+                "Ibiapina","Ibicuitinga","Icapuí","Icó","Iguatu","Independência","Ipaporanga",
+                "Ipaumirim","Ipu","Ipueiras","Iracema","Irauçuba","Itaiçaba","Itaitinga","Itapajé",
+                "Itapipoca","Itapiúna","Itarema","Itatira","Jaguaretama","Jaguaribara","Jaguaribe",
+                "Jaguaruana","Jardim","Jati","Jijoca de Jericoacoara","Juazeiro do Norte","Jucás",
+                "Lavras da Mangabeira","Limoeiro do Norte","Madalena","Maracanaú","Maranguape","Marco",
+                "Martinópole","Massapê","Mauriti","Meruoca","Milagres","Milhã","Miraíma","Missão Velha",
+                "Mombaça","Monsenhor Tabosa","Morada Nova","Moraújo","Morrinhos","Mucambo","Mulungu",
+                "Nova Olinda","Nova Russas","Novo Oriente","Ocara","Orós","Pacajus","Pacatuba",
+                "Pacoti","Pacujá","Palhano","Palmácia","Paracuru","Paraipaba","Parambu","Paramoti",
+                "Pedra Branca","Penaforte","Pentecoste","Pereiro","Pindoretama","Piquet Carneiro","Pires Ferreira",
+                "Poranga","Porteiras","Potengi","Potiretama","Quiterianópolis","Quixadá","Quixelô",
+                "Quixeramobim","Quixeré","Redenção","Reriutaba","Russas","Saboeiro","Salitre",
+                "Santa Quitéria","Santana do Acaraú","Santana do Cariri","São Benedito","São Gonçalo do Amarante",
+                "São João do Jaguaribe","São Luís do Curu","Senador Pompeu","Senador Sá","Sobral",
+                "Solonópole","Tabuleiro do Norte","Tamboril","Tarrafas","Tauá","Tejuçuoca","Tianguá",
+                "Trairi","Tururu","Ubajara","Umari","Umirim","Uruburetama","Uruoca","Varjota",
+                "Várzea Alegre","Viçosa do Ceará"
+            ]
+        }
+    };
+
+    // ==================== GRID BUILDERS ====================
+    function buildGoiásGrid() {
+        // 246 municipalities - create a grid that roughly matches Goiás shape
+        const grid = [];
+        const shape = [
+            [0,0,1,1,1,1,1,1,0,0,0,0],
+            [0,1,1,1,1,1,1,1,1,1,0,0],
+            [1,1,1,1,1,1,1,1,1,1,1,0],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,1,1,1,1,1],
+            [0,0,1,1,1,1,1,1,1,1,1,0],
+            [0,0,0,1,1,1,1,1,1,1,0,0],
+            [0,0,0,0,1,1,1,1,1,0,0,0],
+            [0,0,0,0,0,1,1,1,0,0,0,0],
+            [0,0,0,0,0,0,1,0,0,0,0,0],
+        ];
+        let cityIdx = 0;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] === 1) {
+                    grid.push({ row: r, col: c, cityIdx: cityIdx });
+                    cityIdx++;
+                }
+            }
+        }
+        return grid;
+    }
+
+    function buildSPGrid() {
+        const grid = [];
+        const shape = [
+            [0,0,0,0,0,1,1,1,1,1,1,1,1,0],
+            [0,0,0,0,1,1,1,1,1,1,1,1,1,0],
+            [0,0,0,1,1,1,1,1,1,1,1,1,1,1],
+            [0,0,1,1,1,1,1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+            [0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+            [0,0,1,1,1,1,1,1,1,1,1,0,0,0],
+            [0,0,0,1,1,1,1,1,1,1,0,0,0,0],
+            [0,0,0,0,1,1,1,1,1,0,0,0,0,0],
+        ];
+        let cityIdx = 0;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] === 1) {
+                    grid.push({ row: r, col: c, cityIdx: cityIdx });
+                    cityIdx++;
+                }
+            }
+        }
+        return grid;
+    }
+
+    function buildRJGrid() {
+        const grid = [];
+        const shape = [
+            [0,0,1,1,1,1,1,0],
+            [0,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,0],
+            [0,0,1,1,1,1,0,0],
+        ];
+        let cityIdx = 0;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] === 1) {
+                    grid.push({ row: r, col: c, cityIdx: cityIdx });
+                    cityIdx++;
+                }
+            }
+        }
+        return grid;
+    }
+
+    function buildMGGrid() {
+        const grid = [];
+        const shape = [
+            [0,0,1,1,1,1,1,1,1,0,0],
+            [0,1,1,1,1,1,1,1,1,1,0],
+            [1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,1,1,1,0],
+            [0,0,1,1,1,1,1,1,1,0,0],
+            [0,0,0,1,1,1,1,1,0,0,0],
+        ];
+        let cityIdx = 0;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] === 1) {
+                    grid.push({ row: r, col: c, cityIdx: cityIdx });
+                    cityIdx++;
+                }
+            }
+        }
+        return grid;
+    }
+
+    function buildBAGrid() {
+        const grid = [];
+        const shape = [
+            [0,0,1,1,1,1,1,1,1,1,1,0],
+            [0,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,1,1,1,1,0],
+            [0,0,1,1,1,1,1,1,1,1,0,0],
+            [0,0,0,1,1,1,1,1,1,0,0,0],
+        ];
+        let cityIdx = 0;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] === 1) {
+                    grid.push({ row: r, col: c, cityIdx: cityIdx });
+                    cityIdx++;
+                }
+            }
+        }
+        return grid;
+    }
+
+    function buildPRGrid() {
+        const grid = [];
+        const shape = [
+            [0,0,1,1,1,1,1,0,0],
+            [0,1,1,1,1,1,1,1,0],
+            [1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,1,0],
+            [0,0,1,1,1,1,1,0,0],
+            [0,0,0,1,1,1,0,0,0],
+        ];
+        let cityIdx = 0;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] === 1) {
+                    grid.push({ row: r, col: c, cityIdx: cityIdx });
+                    cityIdx++;
+                }
+            }
+        }
+        return grid;
+    }
+
+    function buildRSGrid() {
+        const grid = [];
+        const shape = [
+            [0,0,1,1,1,1,1,0,0,0],
+            [0,1,1,1,1,1,1,1,0,0],
+            [1,1,1,1,1,1,1,1,1,0],
+            [1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,1,1,0],
+            [0,0,1,1,1,1,1,1,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,0,0,1,1,0,0,0,0],
+        ];
+        let cityIdx = 0;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] === 1) {
+                    grid.push({ row: r, col: c, cityIdx: cityIdx });
+                    cityIdx++;
+                }
+            }
+        }
+        return grid;
+    }
+
+    function buildSCGrid() {
+        const grid = [];
+        const shape = [
+            [0,0,1,1,1,1,1,0],
+            [0,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,0],
+            [0,0,1,1,1,1,0,0],
+            [0,0,0,1,1,0,0,0],
+        ];
+        let cityIdx = 0;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] === 1) {
+                    grid.push({ row: r, col: c, cityIdx: cityIdx });
+                    cityIdx++;
+                }
+            }
+        }
+        return grid;
+    }
+
+    function buildESGrid() {
+        const grid = [];
+        const shape = [
+            [0,1,1,1,0],
+            [1,1,1,1,1],
+            [1,1,1,1,1],
+            [1,1,1,1,1],
+            [1,1,1,1,0],
+            [0,1,1,1,0],
+            [0,0,1,0,0],
+        ];
+        let cityIdx = 0;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] === 1) {
+                    grid.push({ row: r, col: c, cityIdx: cityIdx });
+                    cityIdx++;
+                }
+            }
+        }
+        return grid;
+    }
+
+    function buildPEGrid() {
+        const grid = [];
+        const shape = [
+            [0,1,1,1,1,1,0],
+            [1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,0],
+            [0,0,1,1,1,0,0],
+        ];
+        let cityIdx = 0;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] === 1) {
+                    grid.push({ row: r, col: c, cityIdx: cityIdx });
+                    cityIdx++;
+                }
+            }
+        }
+        return grid;
+    }
+
+    function buildCEGrid() {
+        const grid = [];
+        const shape = [
+            [0,1,1,1,1,1,0],
+            [1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,0],
+            [0,0,1,1,1,0,0],
+        ];
+        let cityIdx = 0;
+        for (let r = 0; r < shape.length; r++) {
+            for (let c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] === 1) {
+                    grid.push({ row: r, col: c, cityIdx: cityIdx });
+                    cityIdx++;
+                }
+            }
+        }
+        return grid;
+    }
+
+    // ==================== APP STATE ====================
+    let currentAbbr = null;
+    let foundCities = new Set();
+    let attempts = 0;
+    let simulationRunning = false;
+    let simulationInterval = null;
+    let viewerCount = Math.floor(Math.random() * 500) + 100;
+    let hintIndex = 0;
+
+    // ==================== INIT ====================
+    function init() {
+        createParticles();
+        createStateButtons();
+        updateViewerCount();
+        setInterval(updateViewerCount, 5000);
+    }
+
+    function createParticles() {
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particle.style.animationDelay = (Math.random() * 10) + 's';
+            particle.style.width = (Math.random() * 4 + 2) + 'px';
+            particle.style.height = particle.style.width;
+            container.appendChild(particle);
+        }
+    }
+
+    function createStateButtons() {
+        const container = document.getElementById('stateSelection');
+        container.innerHTML = '';
+        Object.entries(stateData).forEach(([abbr, data]) => {
+            const btn = document.createElement('button');
+            btn.className = 'state-btn';
+            btn.textContent = `${abbr} - ${data.name}`;
+            btn.onclick = () => selectState(abbr);
+            container.appendChild(btn);
+        });
+    }
+
+    function selectState(abbr) {
+        currentAbbr = abbr;
+        foundCities.clear();
+        attempts = 0;
+        hintIndex = 0;
+
+        document.querySelectorAll('.state-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        document.getElementById('gameArea').style.display = 'block';
+        document.getElementById('welcomeScreen').style.display = 'none';
+
+        const data = stateData[abbr];
+        document.getElementById('stateNameDisplay').textContent = data.name;
+        document.getElementById('stateInfo').textContent = `(${data.cities.length} municípios)`;
+
+        document.body.className = `theme-${abbr.toLowerCase().replace(/\s/g, '')}`;
+
+        renderPuzzleGrid();
+        updateProgress();
+        updateStats();
+        document.getElementById('foundCities').innerHTML = '<div style="color:#555;font-size:0.85rem;text-align:center;padding:20px;">Nenhuma cidade encontrada ainda...</div>';
+        document.getElementById('liveChat').innerHTML = '<div style="color:#555;font-size:0.8rem;text-align:center;padding:10px;">Chat da live aparecerá aqui...</div>';
+        document.getElementById('cityInput').value = '';
+        document.getElementById('feedback').className = 'feedback';
+    }
+
+    function renderPuzzleGrid() {
+        const data = stateData[currentAbbr];
+        const grid = data.grid;
+        const container = document.getElementById('puzzleGrid');
+        container.innerHTML = '';
+
+        const maxRow = Math.max(...grid.map(g => g.row));
+        const maxCol = Math.max(...grid.map(g => g.col));
+
+        container.style.gridTemplateColumns = `repeat(${maxCol + 1}, 1fr)`;
+        container.style.gridTemplateRows = `repeat(${maxRow + 1}, 1fr)`;
+
+        // Create empty cells first
+        const allPositions = new Set(grid.map(g => `${g.row},${g.col}`));
+        for (let r = 0; r <= maxRow; r++) {
+            for (let c = 0; c <= maxCol; c++) {
+                const key = `${r},${c}`;
+                const cell = document.createElement('div');
+                cell.style.gridRow = r + 1;
+                cell.style.gridColumn = c + 1;
+
+                if (allPositions.has(key)) {
+                    const cellData = grid.find(g => g.row === r && g.col === c);
+                    cell.className = 'puzzle-piece';
+                    cell.dataset.cityIdx = cellData.cityIdx;
+                    cell.onclick = () => pieceClick(cellData.cityIdx);
+                } else {
+                    cell.className = 'puzzle-piece empty';
+                }
+                container.appendChild(cell);
+            }
+        }
+    }
+
+    function pieceClick(cityIdx) {
+        if (foundCities.has(cityIdx)) return;
+        const data = stateData[currentAbbr];
+        const cityName = data.cities[cityIdx];
+        const input = document.getElementById('cityInput');
+        input.value = cityName;
+        checkCity();
+    }
+
+    // ==================== INPUT HANDLING ====================
+    const cityInput = document.getElementById('cityInput');
+    const autocompleteEl = document.getElementById('autocomplete');
+
+    cityInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        if (query.length < 2) {
+            autocompleteEl.classList.remove('visible');
+            return;
+        }
+
+        const data = stateData[currentAbbr];
+        const matches = data.cities
+            .map((city, idx) => ({ city, idx }))
+            .filter(item => {
+                const cityLower = item.city.toLowerCase();
+                const removeAccents = (str) => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                return removeAccents(cityLower).includes(removeAccents(query));
+            })
+            .slice(0, 10);
+
+        if (matches.length === 0) {
+            autocompleteEl.classList.remove('visible');
+            return;
+        }
+
+        autocompleteEl.innerHTML = '';
+        matches.forEach(match => {
+            const div = document.createElement('div');
+            div.className = 'autocomplete-item' + (foundCities.has(match.idx) ? ' already-found' : '');
+            const highlighted = match.city.replace(
+                new RegExp(`(${cityInput.value})`, 'gi'),
+                '<span class="match">$1</span>'
+            );
+            div.innerHTML = highlighted;
+            div.onclick = () => {
+                cityInput.value = match.city;
+                autocompleteEl.classList.remove('visible');
+                checkCity();
+            };
+            autocompleteEl.appendChild(div);
+        });
+
+        autocompleteEl.classList.add('visible');
+    });
+
+    cityInput.addEventListener('blur', () => {
+        setTimeout(() => autocompleteEl.classList.remove('visible'), 200);
+    });
+
+    // ==================== CHECK CITY ====================
+    function checkCity() {
+        const input = document.getElementById('cityInput').value.trim();
+        if (!input || !currentAbbr) return;
+
+        const data = stateData[currentAbbr];
+        const removeAccents = (str) => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const inputNormalized = removeAccents(input);
+
+        const cityIdx = data.cities.findIndex(c => removeAccents(c) === inputNormalized);
+
+        if (cityIdx === -1) {
+            showFeedback('error', `❌ "${input}" não é um município de ${data.name}`);
+            attempts++;
+            updateStats();
+            addChatMessage('Anônimo', input, false);
+            return;
+        }
+
+        if (foundCities.has(cityIdx)) {
+            showFeedback('info', `️ "${data.cities[cityIdx]}" já foi encontrada!`);
+            attempts++;
+            updateStats();
+            addChatMessage('Anônimo', input, false);
+            return;
+        }
+
+        // Found!
+        foundCities.add(cityIdx);
+        attempts++;
+        updateStats();
+
+        const piece = document.querySelector(`[data-city-idx="${cityIdx}"]`);
+        if (piece) {
+            piece.classList.add('found', 'just-found');
+            piece.innerHTML = `<span class="piece-name">${data.cities[cityIdx]}</span>`;
+            setTimeout(() => piece.classList.remove('just-found'), 800);
+        }
+
+        showFeedback('success', `🎉 ${data.cities[cityIdx]} encontrada! (${foundCities.size}/${data.cities.length})`);
+        addFoundCity(data.cities[cityIdx]);
+        addChatMessage('Anônimo', input, true);
+
+        document.getElementById('cityInput').value = '';
+        updateProgress();
+
+        // Check completion
+        if (foundCities.size === data.cities.length) {
+            setTimeout(() => showCompletion(), 500);
+        }
+    }
+
+    // ==================== UI UPDATES ====================
+    function updateProgress() {
+        if (!currentAbbr) return;
+        const data = stateData[currentAbbr];
+        const total = data.cities.length;
+        const found = foundCities.size;
+        const percent = Math.round((found / total) * 100);
+
+        document.getElementById('progressBar').style.width = percent + '%';
+        document.getElementById('progressPercent').textContent = percent + '%';
+        document.getElementById('progressText').textContent = `${found}/${total}`;
+    }
+
+    function updateStats() {
+        if (!currentAbbr) return;
+        const data = stateData[currentAbbr];
+        document.getElementById('statFound').textContent = foundCities.size;
+        document.getElementById('statTotal').textContent = data.cities.length;
+        document.getElementById('statAttempts').textContent = attempts;
+        const accuracy = attempts > 0 ? Math.round((foundCities.size / attempts) * 100) : 0;
+        document.getElementById('statAccuracy').textContent = accuracy + '%';
+    }
+
+    function addFoundCity(name) {
+        const container = document.getElementById('foundCities');
+        if (foundCities.size === 1) {
+            container.innerHTML = '';
+        }
+        const div = document.createElement('div');
+        div.className = 'found-city-item';
+        div.innerHTML = `<span class="check">✓</span> ${name} <span class="viewer">@viewer${Math.floor(Math.random()*999)}</span>`;
+        container.prepend(div);
+    }
+
+    function showFeedback(type, message) {
+        const el = document.getElementById('feedback');
+        el.className = 'feedback ' + type;
+        el.textContent = message;
+        setTimeout(() => { el.className = 'feedback'; }, 4000);
+    }
+
+    function addChatMessage(name, text, success) {
+        const container = document.getElementById('liveChat');
+        const div = document.createElement('div');
+        div.className = 'chat-message';
+        div.innerHTML = `<span class="viewer-name">${name}:</span> <span class="chat-text ${success ? 'success' : ''}">${text}</span>`;
+        container.prepend(div);
+        if (container.children.length > 20) {
+            container.removeChild(container.lastChild);
+        }
+    }
+
+    // ==================== HINTS ====================
+    function showHint() {
+        if (!currentAbbr) return;
+        const data = stateData[currentAbbr];
+        const unfound = data.cities.map((c, i) => ({ city: c, idx: i })).filter(item => !foundCities.has(item.idx));
+        if (unfound.length === 0) return;
+
+        const hintCity = unfound[hintIndex % unfound.length];
+        hintIndex++;
+
+        showFeedback('info', `💡 Dica: Começa com "${hintCity.city.substring(0, 3)}..."`);
+
+        // Highlight the piece
+        const piece = document.querySelector(`[data-city-idx="${hintCity.idx}"]`);
+        if (piece && !piece.classList.contains('found')) {
+            piece.classList.add('hint');
+            setTimeout(() => piece.classList.remove('hint'), 3000);
+        }
+    }
+
+    function showRandomFound() {
+        if (!currentAbbr) return;
+        const data = stateData[currentAbbr];
+        const unfound = data.cities.map((c, i) => ({ city: c, idx: i })).filter(item => !foundCities.has(item.idx));
+        if (unfound.length === 0) return;
+
+        const random = unfound[Math.floor(Math.random() * unfound.length)];
+        showFeedback('info', ` Revelação: "${random.city}"`);
+    }
+
+    // ==================== COMPLETION ====================
+    function showCompletion() {
+        const data = stateData[currentAbbr];
+        document.getElementById('completionText').textContent = 
+            `Você encontrou todas as ${data.cities.length} cidades de ${data.name}!`;
+        document.getElementById('completionModal').classList.add('visible');
+        launchConfetti();
+    }
+
+    function closeModal() {
+        document.getElementById('completionModal').classList.remove('visible');
+    }
+
+    function launchConfetti() {
+        const container = document.getElementById('confettiContainer');
+        const colors = ['#e94560', '#f5c518', '#00c853', '#2196F3', '#9C27B0', '#FF5722'];
+        for (let i = 0; i < 100; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + '%';
+            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            confetti.style.animationDelay = (Math.random() * 2) + 's';
+            confetti.style.width = (Math.random() * 8 + 4) + 'px';
+            confetti.style.height = (Math.random() * 8 + 4) + 'px';
+            confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            container.appendChild(confetti);
+        }
+        setTimeout(() => container.innerHTML = '', 5000);
+    }
+
+    // ==================== LIVE SIMULATION ====================
+    function toggleSimulation() {
+        simulationRunning = !simulationRunning;
+        document.getElementById('simBtnText').textContent = simulationRunning ? 'Parar Simulação' : 'Iniciar Simulação';
+
+        if (simulationRunning) {
+            simulationInterval = setInterval(() => simulateViewer(), 2000 + Math.random() * 3000);
+        } else {
+            clearInterval(simulationInterval);
+        }
+    }
+
+    const viewerNames = [
+        'Maria_SP', 'João_RJ', 'Ana_MG', 'Pedro_BA', 'Lucas_PR', 'Juliana_RS',
+        'Carlos_SC', 'Fernanda_ES', 'Rafael_PE', 'Camila_CE', 'Bruno_GO', 'Larissa_SP',
+        'Diego_MG', 'Isabela_BA', 'Thiago_RS', 'Mariana_SC', 'Felipe_PE', 'Amanda_GO',
+        'Gustavo_RJ', 'Beatriz_ES', 'Rodrigo_PR', 'Gabriela_CE', 'Lucas_SP', 'Camila_MG',
+        'Pedro_BA', 'Ana_RS', 'João_SC', 'Maria_PE', 'Rafael_GO', 'Juliana_RJ'
+    ];
+
+    function simulateViewer() {
+        if (!currentAbbr || !simulationRunning) return;
+
+        const data = stateData[currentAbbr];
+        const viewerName = viewerNames[Math.floor(Math.random() * viewerNames.length)];
+        const unfound = data.cities.map((c, i) => ({ city: c, idx: i })).filter(item => !foundCities.has(item.idx));
+
+        // 60% chance of correct answer, 40% chance of wrong/duplicate
+        if (Math.random() < 0.6 && unfound.length > 0) {
+            const randomCity = unfound[Math.floor(Math.random() * unfound.length)];
+            const cityIdx = randomCity.idx;
+            foundCities.add(cityIdx);
+            attempts++;
+
+            const piece = document.querySelector(`[data-city-idx="${cityIdx}"]`);
+            if (piece) {
+                piece.classList.add('found', 'just-found');
+                piece.innerHTML = `<span class="piece-name">${randomCity.city}</span>`;
+                setTimeout(() => piece.classList.remove('just-found'), 800);
+            }
+
+            addFoundCity(randomCity.city);
+            addChatMessage(viewerName, randomCity.city, true);
+            showFeedback('success', `🎉 ${viewerName} acertou: ${randomCity.city}!`);
+        } else {
+            const wrongCity = data.cities[Math.floor(Math.random() * data.cities.length)];
+            attempts++;
+            addChatMessage(viewerName, wrongCity, foundCities.has(data.cities.indexOf(wrongCity)));
+            if (foundCities.has(data.cities.indexOf(wrongCity))) {
+                addChatMessage('Sistema', `⚠️ ${wrongCity} já foi encontrada!`, false);
+            }
+        }
+
+        updateProgress();
+        updateStats();
+
+        // Update viewer count
+        viewerCount += Math.floor(Math.random() * 10) - 3;
+        document.getElementById('viewerCount').textContent = viewerCount + ' 👁️';
+
+        if (foundCities.size === data.cities.length) {
+            clearInterval(simulationInterval);
+            simulationRunning = false;
+            document.getElementById('simBtnText').textContent = 'Iniciar Simulação';
+            setTimeout(() => showCompletion(), 1000);
+        }
+    }
+
+    function updateViewerCount() {
+        if (simulationRunning) {
+            viewerCount += Math.floor(Math.random() * 20) - 5;
+        } else {
+            viewerCount += Math.floor(Math.random() * 5) - 2;
+        }
+        viewerCount = Math.max(50, viewerCount);
+        document.getElementById('viewerCount').textContent = viewerCount + ' 👁️';
+    }
+
+    // ==================== KEYBOARD SHORTCUTS ====================
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            autocompleteEl.classList.remove('visible');
+        }
+    });
+
+    // ==================== START ====================
+    init();
+    </script>
+</body>
+</html>
+
